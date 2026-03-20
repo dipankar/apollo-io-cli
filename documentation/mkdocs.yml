@@ -1,0 +1,64 @@
+site_name: Apollo CLI
+site_description: Agent-first Apollo.io CLI with 100% API coverage
+site_url: https://dipankar.github.io/apollo-io-cli/
+repo_url: https://github.com/dipankar/apollo-io-cli
+repo_name: dipankar/apollo-io-cli
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - content.code.copy
+    - content.code.annotate
+    - search.highlight
+    - search.suggest
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Usage Guide: usage.md
+  - Agent Integration: agent-integration.md
+  - API Reference:
+    - Overview: reference/index.md
+    - Enrichment: reference/enrichment.md
+    - Search: reference/search.md
+    - Contacts: reference/contacts.md
+    - Accounts: reference/accounts.md
+    - Deals: reference/deals.md
+    - Sequences: reference/sequences.md
+    - Tasks: reference/tasks.md
+    - Calls: reference/calls.md
+    - Miscellaneous: reference/misc.md
+  - Troubleshooting: troubleshooting.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/dipankar/apollo-io-cli
