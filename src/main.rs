@@ -7,7 +7,7 @@ use clap::Parser;
 
 use api::{print_error, print_success, ApiError, ApolloClient};
 use cli::commands::*;
-use cli::{execute_operation, read_json_input};
+use cli::{execute_operation, format_operation_json, format_operation_text, generate_json_schema, get_operation_doc, read_json_input};
 
 #[tokio::main]
 async fn main() {
@@ -18,8 +18,16 @@ async fn main() {
             execute_operation(&operation, data.as_deref(), id.as_deref()).await;
         }
 
-        Commands::Operations => {
-            cli::exec::print_operations();
+        Commands::Operations { verbose, category } => {
+            cli::exec::print_operations(verbose, category.as_deref());
+        }
+
+        Commands::Docs { operation, format } => {
+            handle_docs(&operation, &format);
+        }
+
+        Commands::Schema { operation } => {
+            handle_schema(&operation);
         }
 
         // Enrichment commands
@@ -351,5 +359,40 @@ async fn handle_misc_inner(cmd: MiscCommands) -> Result<serde_json::Value, ApiEr
             client.raw_post("/typed_custom_fields", &json_data).await
         }
         MiscCommands::Fields => client.raw_get("/fields").await,
+    }
+}
+
+fn handle_docs(operation: &str, format: &str) {
+    match get_operation_doc(operation) {
+        Some(doc) => {
+            if format == "json" {
+                let json = format_operation_json(doc);
+                print_success(json);
+            } else {
+                // Text format - print directly to stdout
+                print!("{}", format_operation_text(doc));
+            }
+        }
+        None => {
+            print_error(ApiError::InvalidInput(format!(
+                "Unknown operation: '{}'. Use 'apollo operations' to list available operations.",
+                operation
+            )));
+        }
+    }
+}
+
+fn handle_schema(operation: &str) {
+    match get_operation_doc(operation) {
+        Some(doc) => {
+            let schema = generate_json_schema(doc);
+            print_success(schema);
+        }
+        None => {
+            print_error(ApiError::InvalidInput(format!(
+                "Unknown operation: '{}'. Use 'apollo operations' to list available operations.",
+                operation
+            )));
+        }
     }
 }

@@ -1,4 +1,5 @@
 use crate::api::{print_error, print_success, ApiError, ApolloClient};
+use crate::cli::docs::{format_operation_json, get_operation_doc, get_operations_by_category, ALL_OPERATIONS};
 use crate::cli::input::read_json_input;
 
 /// All available operations for the exec command
@@ -71,19 +72,35 @@ pub const OPERATIONS: &[(&str, &str, &str)] = &[
     ("misc.fields", "GET /fields", "List all available fields"),
 ];
 
-pub fn print_operations() {
-    let ops: Vec<serde_json::Value> = OPERATIONS
-        .iter()
-        .map(|(name, endpoint, description)| {
-            serde_json::json!({
-                "operation": name,
-                "endpoint": endpoint,
-                "description": description
-            })
-        })
-        .collect();
+pub fn print_operations(verbose: bool, category: Option<&str>) {
+    let operations = if let Some(cat) = category {
+        get_operations_by_category(cat)
+    } else {
+        ALL_OPERATIONS.to_vec()
+    };
 
-    print_success(serde_json::json!({ "operations": ops }));
+    let ops: Vec<serde_json::Value> = if verbose {
+        operations
+            .iter()
+            .map(|doc| format_operation_json(doc))
+            .collect()
+    } else {
+        operations
+            .iter()
+            .map(|doc| {
+                serde_json::json!({
+                    "operation": doc.operation,
+                    "endpoint": doc.endpoint,
+                    "description": doc.description
+                })
+            })
+            .collect()
+    };
+
+    print_success(serde_json::json!({
+        "operations": ops,
+        "count": ops.len()
+    }));
 }
 
 pub async fn execute_operation(operation: &str, data: Option<&str>, id: Option<&str>) {
