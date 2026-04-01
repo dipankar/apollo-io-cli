@@ -1,0 +1,44 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH contacts 1  "contacts " 
+.SH NAME
+contacts \- Contact management endpoints
+.SH SYNOPSIS
+\fBcontacts\fR [\fB\-h\fR|\fB\-\-help\fR] [\fIsubcommands\fR]
+.SH DESCRIPTION
+Contact management endpoints
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+contacts\-create(1)
+Create a new contact
+.TP
+contacts\-get(1)
+Get a contact by ID
+.TP
+contacts\-update(1)
+Update an existing contact
+.TP
+contacts\-search(1)
+Search for contacts
+.TP
+contacts\-bulk\-create(1)
+Bulk create contacts
+.TP
+contacts\-bulk\-update(1)
+Bulk update contacts
+.TP
+contacts\-bulk\-stage\-update(1)
+Update stage for multiple contacts
+.TP
+contacts\-bulk\-owner\-update(1)
+Update owner for multiple contacts
+.TP
+contacts\-stages(1)
+List all contact stages
+.TP
+contacts\-help(1)
+Print this message or the help of the given subcommand(s)

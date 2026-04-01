@@ -38,6 +38,7 @@ fn parse_json(input: &str) -> Result<serde_json::Value, ApiError> {
 }
 
 /// Merges two JSON objects, with the second taking precedence
+#[allow(dead_code)]
 pub fn merge_json(base: serde_json::Value, overlay: serde_json::Value) -> serde_json::Value {
     match (base, overlay) {
         (serde_json::Value::Object(mut base_map), serde_json::Value::Object(overlay_map)) => {

@@ -1,5 +1,5 @@
 use crate::api::{print_error, print_success, ApiError, ApolloClient};
-use crate::cli::docs::{format_operation_json, get_operation_doc, get_operations_by_category, ALL_OPERATIONS};
+use crate::cli::docs::{format_operation_json, get_operations_by_category, ALL_OPERATIONS};
 use crate::cli::input::read_json_input;
 
 /// All available operations for the exec command
@@ -11,7 +11,8 @@ pub const OPERATIONS: &[(&str, &str, &str)] = &[
     ("enrichment.organization-bulk", "POST /organizations/bulk_enrich", "Enrich data for multiple organizations"),
 
     // Search
-    ("search.people", "POST /mixed_people/search", "Search for people"),
+    ("search.people", "POST /mixed_people/search", "Search for people (consumes credits)"),
+    ("search.people-api", "POST /mixed_people/api_search", "Search for people (credit-free, master key)"),
     ("search.organizations", "POST /mixed_companies/search", "Search for organizations"),
     ("search.job-postings", "GET /organizations/{id}/job_postings", "Get job postings for an organization"),
     ("search.organization-info", "GET /organizations/{id}", "Get complete organization info"),
@@ -39,36 +40,38 @@ pub const OPERATIONS: &[(&str, &str, &str)] = &[
     ("accounts.stages", "GET /account_stages", "List all account stages"),
 
     // Deals
-    ("deals.create", "POST /deals", "Create a new deal"),
-    ("deals.list", "GET /deals", "List all deals"),
-    ("deals.get", "GET /deals/{id}", "Get a deal by ID"),
-    ("deals.update", "PATCH /deals/{id}", "Update a deal"),
-    ("deals.stages", "GET /deal_stages", "List all deal stages"),
+    ("deals.create", "POST /opportunities", "Create a new deal"),
+    ("deals.list", "POST /opportunities/search", "List all deals"),
+    ("deals.get", "GET /opportunities/{id}", "Get a deal by ID"),
+    ("deals.update", "PATCH /opportunities/{id}", "Update a deal"),
+    ("deals.stages", "GET /opportunity_stages", "List all deal stages"),
 
     // Sequences
     ("sequences.search", "POST /emailer_campaigns/search", "Search for sequences"),
-    ("sequences.add-contacts", "POST /contacts/add_to_sequence", "Add contacts to a sequence"),
-    ("sequences.update-status", "POST /contacts/update_sequence_status", "Update contact status in a sequence"),
+    ("sequences.activate", "POST /emailer_campaigns/{id}/approve", "Activate a sequence"),
+    ("sequences.add-contacts", "POST /emailer_campaigns/{id}/add_contact_ids", "Add contacts to a sequence"),
+    ("sequences.update-status", "POST /emailer_campaigns/remove_or_stop_contact_ids", "Remove/stop contacts in a sequence"),
     ("sequences.emails", "GET /emailer_messages/search", "Search for outreach emails"),
-    ("sequences.email-stats", "GET /emailer_messages/{id}/stats", "Get email statistics"),
+    ("sequences.email-stats", "GET /emailer_messages/{id}/activities", "Get email statistics"),
 
-    // Tasks
-    ("tasks.create", "POST /tasks", "Create a new task"),
+    // Tasks (Note: Apollo only has bulk_create, tasks.create wraps single task)
+    ("tasks.create", "POST /tasks/bulk_create", "Create a new task (via bulk endpoint)"),
     ("tasks.bulk-create", "POST /tasks/bulk_create", "Bulk create tasks"),
     ("tasks.search", "POST /tasks/search", "Search for tasks"),
 
-    // Calls
-    ("calls.create", "POST /calls", "Create a call record"),
-    ("calls.search", "GET /calls/search", "Search for calls"),
-    ("calls.update", "PUT /calls/{id}", "Update a call record"),
+    // Calls (Apollo uses /phone_calls)
+    ("calls.create", "POST /phone_calls", "Create a call record"),
+    ("calls.search", "GET /phone_calls/search", "Search for calls"),
+    ("calls.update", "PUT /phone_calls/{id}", "Update a call record"),
 
     // Miscellaneous
-    ("misc.usage", "POST /usage", "View API usage stats and rate limits"),
-    ("misc.users", "GET /users", "List all users"),
+    ("misc.health", "GET /auth/health", "Test API key validity"),
+    ("misc.usage", "POST /usage_stats/api_usage_stats", "View API usage stats and rate limits"),
+    ("misc.users", "GET /users/search", "List all users"),
     ("misc.email-accounts", "GET /email_accounts", "List email accounts"),
     ("misc.lists", "GET /labels", "List all labels/lists"),
-    ("misc.custom-fields", "GET /typed_custom_fields", "List all custom fields"),
-    ("misc.create-custom-field", "POST /typed_custom_fields", "Create a custom field"),
+    ("misc.custom-fields", "GET /fields", "List all custom fields"),
+    ("misc.create-custom-field", "POST /fields", "Create a custom field"),
     ("misc.fields", "GET /fields", "List all available fields"),
 ];
 
@@ -148,6 +151,7 @@ async fn execute_operation_inner(
 
         // Search
         "search.people" => client.raw_post("/mixed_people/search", &json_data).await,
+        "search.people-api" => client.raw_post("/mixed_people/api_search", &json_data).await,
         "search.organizations" => client.raw_post("/mixed_companies/search", &json_data).await,
         "search.job-postings" => {
             let org_id = require_id(id, "search.job-postings")?;
@@ -198,54 +202,64 @@ async fn execute_operation_inner(
         }
         "accounts.stages" => client.raw_get("/account_stages").await,
 
-        // Deals
-        "deals.create" => client.raw_post("/deals", &json_data).await,
-        "deals.list" => client.raw_get("/deals").await,
+        // Deals (Apollo uses /opportunities for deals)
+        "deals.create" => client.raw_post("/opportunities", &json_data).await,
+        "deals.list" => client.raw_post("/opportunities/search", &json_data).await,
         "deals.get" => {
             let deal_id = require_id(id, "deals.get")?;
-            client.raw_get(&format!("/deals/{}", deal_id)).await
+            client.raw_get(&format!("/opportunities/{}", deal_id)).await
         }
         "deals.update" => {
             let deal_id = require_id(id, "deals.update")?;
-            client.raw_patch(&format!("/deals/{}", deal_id), &json_data).await
+            client.raw_patch(&format!("/opportunities/{}", deal_id), &json_data).await
         }
-        "deals.stages" => client.raw_get("/deal_stages").await,
+        "deals.stages" => client.raw_get("/opportunity_stages").await,
 
         // Sequences
         "sequences.search" => client.raw_post("/emailer_campaigns/search", &json_data).await,
+        "sequences.activate" => {
+            let sequence_id = require_id(id, "sequences.activate")?;
+            client.raw_post(&format!("/emailer_campaigns/{}/approve", sequence_id), &json_data).await
+        }
         "sequences.add-contacts" => {
-            client.raw_post("/contacts/add_to_sequence", &json_data).await
+            let sequence_id = require_id(id, "sequences.add-contacts")?;
+            client.raw_post(&format!("/emailer_campaigns/{}/add_contact_ids", sequence_id), &json_data).await
         }
         "sequences.update-status" => {
-            client.raw_post("/contacts/update_sequence_status", &json_data).await
+            client.raw_post("/emailer_campaigns/remove_or_stop_contact_ids", &json_data).await
         }
         "sequences.emails" => client.raw_get("/emailer_messages/search").await,
         "sequences.email-stats" => {
             let email_id = require_id(id, "sequences.email-stats")?;
-            client.raw_get(&format!("/emailer_messages/{}/stats", email_id)).await
+            client.raw_get(&format!("/emailer_messages/{}/activities", email_id)).await
         }
 
-        // Tasks
-        "tasks.create" => client.raw_post("/tasks", &json_data).await,
+        // Tasks (Apollo only has bulk_create endpoint)
+        "tasks.create" => {
+            // Wrap single task in tasks array for bulk_create endpoint
+            let wrapped = serde_json::json!({"tasks": [json_data]});
+            client.raw_post("/tasks/bulk_create", &wrapped).await
+        }
         "tasks.bulk-create" => client.raw_post("/tasks/bulk_create", &json_data).await,
         "tasks.search" => client.raw_post("/tasks/search", &json_data).await,
 
-        // Calls
-        "calls.create" => client.raw_post("/calls", &json_data).await,
-        "calls.search" => client.raw_get("/calls/search").await,
+        // Calls (Apollo uses /phone_calls)
+        "calls.create" => client.raw_post("/phone_calls", &json_data).await,
+        "calls.search" => client.raw_get("/phone_calls/search").await,
         "calls.update" => {
             let call_id = require_id(id, "calls.update")?;
-            client.raw_put(&format!("/calls/{}", call_id), &json_data).await
+            client.raw_put(&format!("/phone_calls/{}", call_id), &json_data).await
         }
 
         // Miscellaneous
-        "misc.usage" => client.raw_post("/usage", &json_data).await,
-        "misc.users" => client.raw_get("/users").await,
+        "misc.health" => client.raw_get("/auth/health").await,
+        "misc.usage" => client.raw_post("/usage_stats/api_usage_stats", &json_data).await,
+        "misc.users" => client.raw_get("/users/search").await,
         "misc.email-accounts" => client.raw_get("/email_accounts").await,
         "misc.lists" => client.raw_get("/labels").await,
-        "misc.custom-fields" => client.raw_get("/typed_custom_fields").await,
+        "misc.custom-fields" => client.raw_get("/fields").await,
         "misc.create-custom-field" => {
-            client.raw_post("/typed_custom_fields", &json_data).await
+            client.raw_post("/fields", &json_data).await
         }
         "misc.fields" => client.raw_get("/fields").await,
 

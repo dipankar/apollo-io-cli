@@ -2,15 +2,35 @@ use clap::{Parser, Subcommand};
 
 /// Apollo.io CLI - Agent-friendly interface for Apollo.io APIs
 ///
-/// All commands output JSON. Set APOLLO_API_KEY environment variable for authentication.
+/// A powerful command-line interface for the Apollo.io sales intelligence
+/// platform. Supports 50+ API operations for enrichment, search,
+/// contact management, deal tracking, and more.
 ///
-/// For detailed documentation on any operation, use:
-///   apollo docs <operation>     # Full parameter documentation
-///   apollo schema <operation>   # JSON Schema for input validation
-///   apollo operations           # List all available operations
+/// AUTHENTICATION:
+///   Set the APOLLO_API_KEY environment variable with your API key.
+///   Get your key from: https://app.apollo.io/ > Settings > Integrations > API
+///
+/// QUICK START:
+///   apollo operations              # List all available operations
+///   apollo docs <operation>        # Show detailed parameter docs
+///   apollo exec <operation> --data '{...}'  # Execute any operation
+///
+/// RATE LIMITS:
+///   Free plan: 50 requests/minute, 600/day
+///   Paid plans: 200 requests/minute, 2000/day
+///
+/// All commands output JSON. Errors are also returned as JSON for easy parsing.
+///
+/// For more information: https://docs.apollo.io/
 #[derive(Parser, Debug)]
 #[command(name = "apollo")]
 #[command(version, about, long_about = None)]
+#[command(after_help = "EXAMPLES:\n  \
+    apollo exec search.people --data '{\"q_keywords\": \"CEO\"}'\n  \
+    apollo enrichment people --data '{\"email\": \"john@example.com\"}'\n  \
+    apollo contacts create --data '{\"first_name\": \"John\", \"email\": \"j@co.com\"}'\n  \
+    echo '{\"q_keywords\": \"tech\"}' | apollo search organizations\n\n\
+    For detailed docs: apollo docs <operation>")]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Commands,
@@ -87,38 +107,73 @@ pub enum Commands {
     },
 
     /// Enrichment endpoints - Enrich people and organization data
+    ///
+    /// Use enrichment to add Apollo's data to records you already have.
+    /// Provide identifiers (email, domain, LinkedIn URL) and get back
+    /// detailed information including job titles, company info, and more.
+    ///
+    /// CREDIT USAGE: Enrichment operations consume API credits.
     #[command(subcommand)]
     Enrichment(EnrichmentCommands),
 
-    /// Search endpoints - Search for people, organizations, and more
+    /// Search endpoints - Search Apollo's database of 210M+ contacts
+    ///
+    /// Find new prospects in Apollo's database using filters like
+    /// job title, location, company size, industry, and more.
+    ///
+    /// CREDIT USAGE: search.people consumes credits.
+    /// TIP: Use search.people-api for credit-free prospecting (requires master key).
     #[command(subcommand)]
     Search(SearchCommands),
 
-    /// Contact management endpoints
+    /// Contact management endpoints - Create, update, and search your contacts
+    ///
+    /// Manage contacts in your Apollo CRM. Supports individual and bulk
+    /// operations for creating, updating, and organizing contacts.
     #[command(subcommand)]
     Contacts(ContactsCommands),
 
-    /// Account management endpoints
+    /// Account management endpoints - Manage companies in your database
+    ///
+    /// Manage company accounts in your Apollo CRM. Supports individual
+    /// and bulk operations for creating, updating, and organizing accounts.
     #[command(subcommand)]
     Accounts(AccountsCommands),
 
-    /// Deal management endpoints
+    /// Deal management endpoints (Apollo uses 'opportunities' internally)
+    ///
+    /// Track sales opportunities and pipeline. Create, update, and list
+    /// deals with associated accounts and contacts.
+    /// NOTE: Requires master API key.
     #[command(subcommand)]
     Deals(DealsCommands),
 
-    /// Sequence management endpoints
+    /// Sequence management endpoints - Manage email automation
+    ///
+    /// Manage email sequences for automated outreach. Add contacts
+    /// to sequences, track status, and view email performance.
+    /// NOTE: Most operations require master API key.
     #[command(subcommand)]
     Sequences(SequencesCommands),
 
-    /// Task management endpoints
+    /// Task management endpoints - Track sales activities
+    ///
+    /// Create and track tasks like calls, emails, and to-dos.
+    /// NOTE: Requires master API key.
     #[command(subcommand)]
     Tasks(TasksCommands),
 
-    /// Call record endpoints
+    /// Call record endpoints - Log and track calls
+    ///
+    /// Create, search, and update call records for contact interactions.
+    /// NOTE: Requires master API key.
     #[command(subcommand)]
     Calls(CallsCommands),
 
-    /// Miscellaneous endpoints (users, email accounts, etc.)
+    /// Miscellaneous endpoints (users, email accounts, usage stats, etc.)
+    ///
+    /// Administrative endpoints for team management, API usage monitoring,
+    /// custom fields, and more.
     #[command(subcommand)]
     Misc(MiscCommands),
 }
@@ -188,7 +243,7 @@ pub enum EnrichmentCommands {
 
 #[derive(Subcommand, Debug)]
 pub enum SearchCommands {
-    /// Search for people in Apollo database
+    /// Search for people in Apollo database (consumes credits)
     ///
     /// Example: apollo search people --data '{"q_keywords": "engineer", "person_titles": ["CTO"]}'
     #[command(after_help = "PARAMETERS:\n  \
@@ -200,8 +255,31 @@ pub enum SearchCommands {
         organization_locations array [optional]  Company locations\n  \
         page                integer  [optional]  Page number (default: 1)\n  \
         per_page            integer  [optional]  Results per page (default: 25)\n\n\
+        CREDIT USAGE: This endpoint consumes API credits.\n\
+        TIP: Use 'search people-api' for credit-free prospecting.\n\n\
         For full docs: apollo docs search.people")]
     People {
+        #[arg(short, long, help = "JSON search criteria")]
+        data: Option<String>,
+    },
+
+    /// Search for people (API-optimized, credit-free, requires master key)
+    ///
+    /// Example: apollo search people-api --data '{"q_keywords": "CEO", "per_page": 10}'
+    #[command(after_help = "PARAMETERS:\n  \
+        q_keywords          string   [optional]  Search keywords\n  \
+        person_titles       array    [optional]  Job titles\n  \
+        person_locations    array    [optional]  Locations\n  \
+        person_seniorities  array    [optional]  Seniority levels\n  \
+        organization_domains array   [optional]  Company domains\n  \
+        page                integer  [optional]  Page number (default: 1)\n  \
+        per_page            integer  [optional]  Results per page (max: 100)\n\n\
+        CREDIT-FREE: Does NOT consume API credits.\n\
+        REQUIRES: Master API key.\n\
+        NOTE: Does NOT return email/phone - use enrichment after.\n\
+        LIMIT: 50,000 records (100/page, 500 pages max).\n\n\
+        For full docs: apollo docs search.people-api")]
+    PeopleApi {
         #[arg(short, long, help = "JSON search criteria")]
         data: Option<String>,
     },
@@ -509,21 +587,38 @@ pub enum SequencesCommands {
         q_keywords          string   [optional]  Search keywords\n  \
         page                integer  [optional]  Page number\n  \
         per_page            integer  [optional]  Results per page\n\n\
+        NOTE: Requires master API key.\n\n\
         For full docs: apollo docs sequences.search")]
     Search {
         #[arg(short, long, help = "JSON search criteria")]
         data: Option<String>,
     },
 
+    /// Activate a sequence
+    #[command(after_help = "PARAMETERS:\n  \
+        --id                string   [REQUIRED]  Sequence ID\n\n\
+        NOTE: Requires master API key.\n\
+        Sequence must have at least 1 step configured.\n\n\
+        For full docs: apollo docs sequences.activate")]
+    Activate {
+        /// Sequence ID
+        #[arg(long)]
+        id: String,
+    },
+
     /// Add contacts to a sequence
     #[command(after_help = "PARAMETERS:\n  \
+        --id                string   [REQUIRED]  Sequence ID\n  \
         contact_ids         array    [REQUIRED]  Contact IDs to add\n  \
-        emailer_campaign_id string   [REQUIRED]  Sequence ID\n  \
         send_email_from_email_account_id string [REQUIRED] Email account ID\n\n\
-        NOTE: Requires master API key\n\n\
+        NOTE: Requires master API key. Only existing contacts can be added.\n\n\
         For full docs: apollo docs sequences.add-contacts")]
     AddContacts {
-        #[arg(short, long, help = "JSON with contact_ids and sequence info")]
+        /// Sequence ID
+        #[arg(long)]
+        id: String,
+
+        #[arg(short, long, help = "JSON with contact_ids")]
         data: Option<String>,
     },
 
@@ -645,8 +740,17 @@ pub enum CallsCommands {
 
 #[derive(Subcommand, Debug)]
 pub enum MiscCommands {
+    /// Test API key validity and connectivity
+    #[command(after_help = "No parameters required.\n\n\
+        Returns {\"is_logged_in\": true} on success.\n\
+        Use to verify your API key before other operations.\n\n\
+        For full docs: apollo docs misc.health")]
+    Health,
+
     /// View API usage stats and rate limits
     #[command(after_help = "No parameters required.\n\n\
+        NOTE: Requires master API key.\n\
+        Shows usage per endpoint and remaining rate limits.\n\n\
         For full docs: apollo docs misc.usage")]
     Usage,
 

@@ -1,0 +1,82 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH apollo 1  "apollo 0.1.0" 
+.SH NAME
+apollo \- Agent\-friendly CLI for Apollo.io APIs
+.SH SYNOPSIS
+\fBapollo\fR [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] [\fIsubcommands\fR]
+.SH DESCRIPTION
+Apollo.io CLI \- Agent\-friendly interface for Apollo.io APIs
+.PP
+A powerful command\-line interface for the Apollo.io sales intelligence
+platform. Supports 50+ API operations for enrichment, search,
+contact management, deal tracking, and more.
+.PP
+AUTHENTICATION:
+    Set the APOLLO_API_KEY environment variable with your API key.
+    Get your key from: https://app.apollo.io/ > Settings > Integrations > API
+.PP
+QUICK START:
+    apollo operations              # List all available operations
+    apollo docs <operation>        # Show detailed parameter docs
+    apollo exec <operation> \-\-data \*(Aq{...}\*(Aq  # Execute any operation
+.PP
+RATE LIMITS:
+    Free plan: 50 requests/minute, 600/day
+    Paid plans: 200 requests/minute, 2000/day
+.PP
+For more information: https://docs.apollo.io/
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+apollo\-exec(1)
+Execute any API operation (agent\-friendly interface)
+.TP
+apollo\-operations(1)
+List all available operations
+.TP
+apollo\-docs(1)
+Show detailed documentation for an operation
+.TP
+apollo\-schema(1)
+Output JSON Schema for an operation\*(Aqs input
+.TP
+apollo\-enrichment(1)
+Enrichment endpoints \- Enrich people and organization data
+.TP
+apollo\-search(1)
+Search endpoints \- Search Apollo\*(Aqs database of 210M+ contacts
+.TP
+apollo\-contacts(1)
+Contact management endpoints
+.TP
+apollo\-accounts(1)
+Account management endpoints
+.TP
+apollo\-deals(1)
+Deal management endpoints (Apollo uses \*(Aqopportunities\*(Aq internally)
+.TP
+apollo\-sequences(1)
+Sequence management endpoints
+.TP
+apollo\-tasks(1)
+Task management endpoints
+.TP
+apollo\-calls(1)
+Call record endpoints
+.TP
+apollo\-misc(1)
+Miscellaneous endpoints (users, email accounts, etc.)
+.TP
+apollo\-help(1)
+Print this message or the help of the given subcommand(s)
+.SH VERSION
+v0.1.0
+.SH AUTHORS
+Apollo.io CLI Contributors

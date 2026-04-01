@@ -1,0 +1,33 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH enrichment 1  "enrichment " 
+.SH NAME
+enrichment \- Enrichment endpoints \- Enrich people and organization data
+.SH SYNOPSIS
+\fBenrichment\fR [\fB\-h\fR|\fB\-\-help\fR] [\fIsubcommands\fR]
+.SH DESCRIPTION
+Use enrichment to add Apollo\*(Aqs data to records you already have.
+Provide identifiers (email, domain, LinkedIn URL) and get back
+detailed information including job titles, company info, and more.
+.PP
+CREDIT USAGE: Enrichment operations consume API credits.
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH SUBCOMMANDS
+.TP
+enrichment\-people(1)
+Enrich data for a single person
+.TP
+enrichment\-people\-bulk(1)
+Enrich data for multiple people (up to 10)
+.TP
+enrichment\-organization(1)
+Enrich data for a single organization
+.TP
+enrichment\-organization\-bulk(1)
+Enrich data for multiple organizations
+.TP
+enrichment\-help(1)
+Print this message or the help of the given subcommand(s)

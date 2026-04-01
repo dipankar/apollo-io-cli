@@ -18,6 +18,7 @@ impl ApolloClient {
         Ok(Self { client, api_key })
     }
 
+    #[allow(dead_code)]
     pub fn with_api_key(api_key: String) -> Self {
         Self {
             client: Client::new(),
@@ -33,6 +34,7 @@ impl ApolloClient {
         self.request(Method::GET, path, Option::<&()>::None).await
     }
 
+    #[allow(dead_code)]
     pub async fn get_with_query<T: DeserializeOwned, Q: Serialize>(
         &self,
         path: &str,
@@ -75,6 +77,7 @@ impl ApolloClient {
         self.request(Method::PUT, path, Some(body)).await
     }
 
+    #[allow(dead_code)]
     pub async fn delete<T: DeserializeOwned>(&self, path: &str) -> Result<T, ApiError> {
         self.request(Method::DELETE, path, Option::<&()>::None)
             .await
@@ -159,6 +162,7 @@ impl ApolloClient {
         self.put(path, body).await
     }
 
+    #[allow(dead_code)]
     pub async fn raw_delete(&self, path: &str) -> Result<serde_json::Value, ApiError> {
         self.delete(path).await
     }

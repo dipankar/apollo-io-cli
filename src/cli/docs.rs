@@ -119,7 +119,27 @@ pub const SEARCH_PEOPLE: OperationDoc = OperationDoc {
         ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page (default: 25)" },
     ],
     example_data: r#"{"q_keywords": "software engineer", "person_titles": ["CTO"], "per_page": 10}"#,
-    notes: None,
+    notes: Some("CREDITS: Consumes API credits. TIP: Use search.people-api for credit-free prospecting."),
+};
+
+pub const SEARCH_PEOPLE_API: OperationDoc = OperationDoc {
+    operation: "search.people-api",
+    category: "search",
+    description: "Search for people (API-optimized, credit-free)",
+    endpoint: "POST /mixed_people/api_search",
+    method: "POST",
+    requires_id: false,
+    parameters: &[
+        ParamDoc { name: "q_keywords", param_type: "string", required: false, description: "Search keywords" },
+        ParamDoc { name: "person_titles", param_type: "array", required: false, description: "Job titles to filter" },
+        ParamDoc { name: "person_locations", param_type: "array", required: false, description: "Locations" },
+        ParamDoc { name: "person_seniorities", param_type: "array", required: false, description: "Seniority levels" },
+        ParamDoc { name: "organization_domains", param_type: "array", required: false, description: "Company domains" },
+        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number (default: 1)" },
+        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page (max: 100)" },
+    ],
+    example_data: r#"{"q_keywords": "software engineer", "person_titles": ["CTO"], "per_page": 10}"#,
+    notes: Some("CREDIT-FREE: Does not consume credits. Requires master API key. Does NOT return email/phone - use enrichment after. Limit: 50,000 records (100/page, 500 pages)."),
 };
 
 pub const SEARCH_ORGANIZATIONS: OperationDoc = OperationDoc {
@@ -451,72 +471,75 @@ pub const ACCOUNTS_STAGES: OperationDoc = OperationDoc {
 pub const DEALS_CREATE: OperationDoc = OperationDoc {
     operation: "deals.create",
     category: "deals",
-    description: "Create a new deal",
-    endpoint: "POST /deals",
+    description: "Create a new deal (opportunity)",
+    endpoint: "POST /opportunities",
     method: "POST",
     requires_id: false,
     parameters: &[
         ParamDoc { name: "name", param_type: "string", required: true, description: "Deal name" },
         ParamDoc { name: "amount", param_type: "number", required: false, description: "Deal amount" },
-        ParamDoc { name: "deal_stage_id", param_type: "string", required: false, description: "Deal stage ID" },
+        ParamDoc { name: "opportunity_stage_id", param_type: "string", required: false, description: "Deal stage ID (use deals.stages to list)" },
         ParamDoc { name: "account_id", param_type: "string", required: false, description: "Associated account ID" },
         ParamDoc { name: "owner_id", param_type: "string", required: false, description: "Owner user ID" },
         ParamDoc { name: "closed_date", param_type: "string", required: false, description: "Expected close date (ISO 8601)" },
     ],
     example_data: r#"{"name": "Enterprise License", "amount": 50000, "account_id": "acc_abc123"}"#,
-    notes: None,
+    notes: Some("Requires master API key. Apollo uses 'opportunities' internally for deals."),
 };
 
 pub const DEALS_LIST: OperationDoc = OperationDoc {
     operation: "deals.list",
     category: "deals",
-    description: "List all deals",
-    endpoint: "GET /deals",
-    method: "GET",
+    description: "List/search all deals (opportunities)",
+    endpoint: "POST /opportunities/search",
+    method: "POST",
     requires_id: false,
-    parameters: &[],
-    example_data: r#"{}"#,
-    notes: None,
+    parameters: &[
+        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number (default: 1)" },
+        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page (default: 25)" },
+    ],
+    example_data: r#"{"page": 1, "per_page": 25}"#,
+    notes: Some("Requires master API key. Limit: 50,000 records (100/page, 500 pages max)."),
 };
 
 pub const DEALS_GET: OperationDoc = OperationDoc {
     operation: "deals.get",
     category: "deals",
     description: "Get a deal by ID",
-    endpoint: "GET /deals/{id}",
+    endpoint: "GET /opportunities/{id}",
     method: "GET",
     requires_id: true,
     parameters: &[],
     example_data: r#"{}"#,
-    notes: Some("Requires --id flag with deal ID"),
+    notes: Some("Requires --id flag with deal/opportunity ID. Requires master API key."),
 };
 
 pub const DEALS_UPDATE: OperationDoc = OperationDoc {
     operation: "deals.update",
     category: "deals",
     description: "Update an existing deal",
-    endpoint: "PATCH /deals/{id}",
+    endpoint: "PATCH /opportunities/{id}",
     method: "PATCH",
     requires_id: true,
     parameters: &[
         ParamDoc { name: "name", param_type: "string", required: false, description: "Updated name" },
         ParamDoc { name: "amount", param_type: "number", required: false, description: "Updated amount" },
-        ParamDoc { name: "deal_stage_id", param_type: "string", required: false, description: "New stage ID" },
+        ParamDoc { name: "opportunity_stage_id", param_type: "string", required: false, description: "New stage ID" },
     ],
-    example_data: r#"{"amount": 75000, "deal_stage_id": "stage_closed_won"}"#,
-    notes: Some("Requires --id flag with deal ID"),
+    example_data: r#"{"amount": 75000, "opportunity_stage_id": "stage_closed_won"}"#,
+    notes: Some("Requires --id flag with deal ID. Requires master API key."),
 };
 
 pub const DEALS_STAGES: OperationDoc = OperationDoc {
     operation: "deals.stages",
     category: "deals",
     description: "List all deal stages",
-    endpoint: "GET /deal_stages",
+    endpoint: "GET /opportunity_stages",
     method: "GET",
     requires_id: false,
     parameters: &[],
     example_data: r#"{}"#,
-    notes: None,
+    notes: Some("Requires master API key. Use stage IDs when creating/updating deals."),
 };
 
 // ============================================================================
@@ -536,39 +559,51 @@ pub const SEQUENCES_SEARCH: OperationDoc = OperationDoc {
         ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page" },
     ],
     example_data: r#"{"q_keywords": "onboarding", "per_page": 10}"#,
-    notes: None,
+    notes: Some("Requires master API key."),
+};
+
+pub const SEQUENCES_ACTIVATE: OperationDoc = OperationDoc {
+    operation: "sequences.activate",
+    category: "sequences",
+    description: "Activate a sequence",
+    endpoint: "POST /emailer_campaigns/{id}/approve",
+    method: "POST",
+    requires_id: true,
+    parameters: &[],
+    example_data: r#"{}"#,
+    notes: Some("Requires --id flag with sequence ID. Requires master API key. Sequence must have at least 1 step configured."),
 };
 
 pub const SEQUENCES_ADD_CONTACTS: OperationDoc = OperationDoc {
     operation: "sequences.add-contacts",
     category: "sequences",
     description: "Add contacts to a sequence",
-    endpoint: "POST /contacts/add_to_sequence",
+    endpoint: "POST /emailer_campaigns/{id}/add_contact_ids",
     method: "POST",
-    requires_id: false,
+    requires_id: true,
     parameters: &[
         ParamDoc { name: "contact_ids", param_type: "array", required: true, description: "Contact IDs to add" },
-        ParamDoc { name: "emailer_campaign_id", param_type: "string", required: true, description: "Sequence ID" },
+        ParamDoc { name: "emailer_campaign_id", param_type: "string", required: false, description: "Sequence ID (can also use --id flag)" },
         ParamDoc { name: "send_email_from_email_account_id", param_type: "string", required: true, description: "Email account ID to send from" },
     ],
-    example_data: r#"{"contact_ids": ["con_abc"], "emailer_campaign_id": "seq_xyz", "send_email_from_email_account_id": "email_123"}"#,
-    notes: Some("Requires master API key"),
+    example_data: r#"{"contact_ids": ["con_abc"], "send_email_from_email_account_id": "email_123"}"#,
+    notes: Some("Requires --id flag with sequence ID. Requires master API key. Only existing contacts can be added."),
 };
 
 pub const SEQUENCES_UPDATE_STATUS: OperationDoc = OperationDoc {
     operation: "sequences.update-status",
     category: "sequences",
-    description: "Update a contact's status in a sequence",
-    endpoint: "POST /contacts/update_sequence_status",
+    description: "Remove or stop contacts in a sequence",
+    endpoint: "POST /emailer_campaigns/remove_or_stop_contact_ids",
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "contact_id", param_type: "string", required: true, description: "Contact ID" },
+        ParamDoc { name: "contact_ids", param_type: "array", required: true, description: "Contact IDs to remove/stop" },
         ParamDoc { name: "emailer_campaign_id", param_type: "string", required: true, description: "Sequence ID" },
-        ParamDoc { name: "status", param_type: "string", required: true, description: "New status (e.g., 'paused', 'active')" },
+        ParamDoc { name: "mode", param_type: "string", required: false, description: "Mode: 'remove' or 'stop' (default: stop)" },
     ],
-    example_data: r#"{"contact_id": "con_abc", "emailer_campaign_id": "seq_xyz", "status": "paused"}"#,
-    notes: None,
+    example_data: r#"{"contact_ids": ["con_abc"], "emailer_campaign_id": "seq_xyz", "mode": "stop"}"#,
+    notes: Some("Requires master API key. Use to mark contacts as finished or remove from sequence."),
 };
 
 pub const SEQUENCES_EMAILS: OperationDoc = OperationDoc {
@@ -586,13 +621,13 @@ pub const SEQUENCES_EMAILS: OperationDoc = OperationDoc {
 pub const SEQUENCES_EMAIL_STATS: OperationDoc = OperationDoc {
     operation: "sequences.email-stats",
     category: "sequences",
-    description: "Get statistics for a specific email",
-    endpoint: "GET /emailer_messages/{id}/stats",
+    description: "Get detailed statistics and activities for a specific email",
+    endpoint: "GET /emailer_messages/{id}/activities",
     method: "GET",
     requires_id: true,
     parameters: &[],
     example_data: r#"{}"#,
-    notes: Some("Requires --id flag with email message ID"),
+    notes: Some("Requires --id flag with email message ID. Requires master API key. Returns opens, clicks, and contact details."),
 };
 
 // ============================================================================
@@ -602,8 +637,8 @@ pub const SEQUENCES_EMAIL_STATS: OperationDoc = OperationDoc {
 pub const TASKS_CREATE: OperationDoc = OperationDoc {
     operation: "tasks.create",
     category: "tasks",
-    description: "Create a new task",
-    endpoint: "POST /tasks",
+    description: "Create a new task (convenience wrapper for bulk_create)",
+    endpoint: "POST /tasks/bulk_create",
     method: "POST",
     requires_id: false,
     parameters: &[
@@ -616,7 +651,7 @@ pub const TASKS_CREATE: OperationDoc = OperationDoc {
         ParamDoc { name: "note", param_type: "string", required: false, description: "Task description" },
     ],
     example_data: r#"{"type": "call", "priority": "high", "contact_id": "con_abc123", "note": "Follow up on proposal"}"#,
-    notes: None,
+    notes: Some("Requires master API key. Internally wraps single task in bulk_create."),
 };
 
 pub const TASKS_BULK_CREATE: OperationDoc = OperationDoc {
@@ -659,7 +694,7 @@ pub const CALLS_CREATE: OperationDoc = OperationDoc {
     operation: "calls.create",
     category: "calls",
     description: "Create a call record",
-    endpoint: "POST /calls",
+    endpoint: "POST /phone_calls",
     method: "POST",
     requires_id: false,
     parameters: &[
@@ -671,26 +706,26 @@ pub const CALLS_CREATE: OperationDoc = OperationDoc {
         ParamDoc { name: "called_at", param_type: "string", required: false, description: "Call timestamp (ISO 8601)" },
     ],
     example_data: r#"{"contact_id": "con_abc123", "disposition": "connected", "duration": 300, "note": "Discussed pricing"}"#,
-    notes: None,
+    notes: Some("Requires master API key."),
 };
 
 pub const CALLS_SEARCH: OperationDoc = OperationDoc {
     operation: "calls.search",
     category: "calls",
     description: "Search for call records",
-    endpoint: "GET /calls/search",
+    endpoint: "GET /phone_calls/search",
     method: "GET",
     requires_id: false,
     parameters: &[],
     example_data: r#"{}"#,
-    notes: None,
+    notes: Some("Requires master API key."),
 };
 
 pub const CALLS_UPDATE: OperationDoc = OperationDoc {
     operation: "calls.update",
     category: "calls",
     description: "Update a call record",
-    endpoint: "PUT /calls/{id}",
+    endpoint: "PUT /phone_calls/{id}",
     method: "PUT",
     requires_id: true,
     parameters: &[
@@ -699,35 +734,47 @@ pub const CALLS_UPDATE: OperationDoc = OperationDoc {
         ParamDoc { name: "note", param_type: "string", required: false, description: "Updated notes" },
     ],
     example_data: r#"{"note": "Updated: Customer agreed to schedule demo"}"#,
-    notes: Some("Requires --id flag with call record ID"),
+    notes: Some("Requires --id flag with call record ID. Requires master API key."),
 };
 
 // ============================================================================
 // MISC OPERATIONS
 // ============================================================================
 
+pub const MISC_HEALTH: OperationDoc = OperationDoc {
+    operation: "misc.health",
+    category: "misc",
+    description: "Test API key validity and connectivity",
+    endpoint: "GET /auth/health",
+    method: "GET",
+    requires_id: false,
+    parameters: &[],
+    example_data: r#"{}"#,
+    notes: Some("Returns {\"is_logged_in\": true} on success. Use to verify API key before other operations."),
+};
+
 pub const MISC_USAGE: OperationDoc = OperationDoc {
     operation: "misc.usage",
     category: "misc",
     description: "View API usage statistics and rate limits",
-    endpoint: "POST /usage",
+    endpoint: "POST /usage_stats/api_usage_stats",
     method: "POST",
     requires_id: false,
     parameters: &[],
     example_data: r#"{}"#,
-    notes: None,
+    notes: Some("Requires master API key. Shows usage per endpoint and remaining rate limits."),
 };
 
 pub const MISC_USERS: OperationDoc = OperationDoc {
     operation: "misc.users",
     category: "misc",
     description: "List all users in your team",
-    endpoint: "GET /users",
+    endpoint: "GET /users/search",
     method: "GET",
     requires_id: false,
     parameters: &[],
     example_data: r#"{}"#,
-    notes: None,
+    notes: Some("Requires master API key."),
 };
 
 pub const MISC_EMAIL_ACCOUNTS: OperationDoc = OperationDoc {
@@ -758,28 +805,28 @@ pub const MISC_CUSTOM_FIELDS: OperationDoc = OperationDoc {
     operation: "misc.custom-fields",
     category: "misc",
     description: "List all custom fields",
-    endpoint: "GET /typed_custom_fields",
+    endpoint: "GET /fields",
     method: "GET",
     requires_id: false,
     parameters: &[],
     example_data: r#"{}"#,
-    notes: Some("Requires master API key"),
+    notes: Some("Requires master API key. Returns both standard and custom fields."),
 };
 
 pub const MISC_CREATE_CUSTOM_FIELD: OperationDoc = OperationDoc {
     operation: "misc.create-custom-field",
     category: "misc",
     description: "Create a new custom field",
-    endpoint: "POST /typed_custom_fields",
+    endpoint: "POST /fields",
     method: "POST",
     requires_id: false,
     parameters: &[
         ParamDoc { name: "name", param_type: "string", required: true, description: "Field name" },
-        ParamDoc { name: "type", param_type: "string", required: true, description: "Field type" },
-        ParamDoc { name: "modality", param_type: "string", required: true, description: "'contact', 'account', or 'deal'" },
+        ParamDoc { name: "type", param_type: "string", required: true, description: "Field type (text, number, dropdown, etc.)" },
+        ParamDoc { name: "modality", param_type: "string", required: true, description: "'contact', 'account', or 'opportunity'" },
     ],
     example_data: r#"{"name": "Customer Tier", "type": "dropdown", "modality": "account"}"#,
-    notes: None,
+    notes: Some("Requires master API key."),
 };
 
 pub const MISC_FIELDS: OperationDoc = OperationDoc {
@@ -807,6 +854,7 @@ pub const ALL_OPERATIONS: &[&OperationDoc] = &[
     &ENRICHMENT_ORGANIZATION_BULK,
     // Search
     &SEARCH_PEOPLE,
+    &SEARCH_PEOPLE_API,
     &SEARCH_ORGANIZATIONS,
     &SEARCH_JOB_POSTINGS,
     &SEARCH_ORGANIZATION_INFO,
@@ -838,6 +886,7 @@ pub const ALL_OPERATIONS: &[&OperationDoc] = &[
     &DEALS_STAGES,
     // Sequences
     &SEQUENCES_SEARCH,
+    &SEQUENCES_ACTIVATE,
     &SEQUENCES_ADD_CONTACTS,
     &SEQUENCES_UPDATE_STATUS,
     &SEQUENCES_EMAILS,
@@ -851,6 +900,7 @@ pub const ALL_OPERATIONS: &[&OperationDoc] = &[
     &CALLS_SEARCH,
     &CALLS_UPDATE,
     // Misc
+    &MISC_HEALTH,
     &MISC_USAGE,
     &MISC_USERS,
     &MISC_EMAIL_ACCOUNTS,
@@ -878,6 +928,7 @@ pub fn get_operations_by_category(category: &str) -> Vec<&'static OperationDoc> 
 }
 
 /// Get all available categories.
+#[allow(dead_code)]
 pub fn get_categories() -> Vec<&'static str> {
     vec![
         "enrichment",

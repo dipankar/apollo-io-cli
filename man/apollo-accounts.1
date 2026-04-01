@@ -1,0 +1,41 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH accounts 1  "accounts " 
+.SH NAME
+accounts \- Account management endpoints
+.SH SYNOPSIS
+\fBaccounts\fR [\fB\-h\fR|\fB\-\-help\fR] [\fIsubcommands\fR]
+.SH DESCRIPTION
+Account management endpoints
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+accounts\-create(1)
+Create a new account
+.TP
+accounts\-get(1)
+Get an account by ID
+.TP
+accounts\-update(1)
+Update an existing account
+.TP
+accounts\-search(1)
+Search for accounts
+.TP
+accounts\-bulk\-create(1)
+Bulk create accounts
+.TP
+accounts\-bulk\-update(1)
+Bulk update accounts
+.TP
+accounts\-bulk\-owner\-update(1)
+Update owner for multiple accounts
+.TP
+accounts\-stages(1)
+List all account stages
+.TP
+accounts\-help(1)
+Print this message or the help of the given subcommand(s)

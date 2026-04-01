@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Common pagination parameters used across many endpoints
+#[allow(dead_code)]
 #[derive(Debug, Serialize, Deserialize, Default)]
 pub struct Pagination {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -10,6 +11,7 @@ pub struct Pagination {
 }
 
 /// Common response wrapper for paginated results
+#[allow(dead_code)]
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PaginatedResponse<T> {
     #[serde(flatten)]
@@ -18,6 +20,7 @@ pub struct PaginatedResponse<T> {
     pub pagination: Option<PaginationInfo>,
 }
 
+#[allow(dead_code)]
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PaginationInfo {
     pub page: u32,

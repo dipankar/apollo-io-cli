@@ -55,6 +55,7 @@ impl ApiResponse<()> {
         }
     }
 
+    #[allow(dead_code)]
     pub fn error_with_details(
         code: impl Into<String>,
         message: impl Into<String>,

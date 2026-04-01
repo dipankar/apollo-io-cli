@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH exec 1  "exec " 
+.SH NAME
+exec \- Execute any API operation (agent\-friendly interface)
+.SH SYNOPSIS
+\fBexec\fR [\fB\-d\fR|\fB\-\-data\fR] [\fB\-\-id\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIoperation\fR> 
+.SH DESCRIPTION
+Execute any Apollo.io API operation by name.
+.PP
+Operations follow the pattern: {category}.{action}
+.PP
+EXAMPLES:
+    apollo exec enrichment.people \-\-data \*(Aq{"email": "test@example.com"}\*(Aq
+    apollo exec contacts.create \-\-data \*(Aq{"first_name": "John"}\*(Aq
+    echo \*(Aq{}\*(Aq | apollo exec deals.list
+.SH OPTIONS
+.TP
+\fB\-d\fR, \fB\-\-data\fR
+JSON data
+.TP
+\fB\-\-id\fR
+Path parameter ID
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.TP
+<\fIoperation\fR>
+Operation to execute

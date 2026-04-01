@@ -111,6 +111,10 @@ async fn handle_search_inner(cmd: SearchCommands) -> Result<serde_json::Value, A
             let json_data = read_json_input(data.as_deref())?;
             client.raw_post("/mixed_people/search", &json_data).await
         }
+        SearchCommands::PeopleApi { data } => {
+            let json_data = read_json_input(data.as_deref())?;
+            client.raw_post("/mixed_people/api_search", &json_data).await
+        }
         SearchCommands::Organizations { data } => {
             let json_data = read_json_input(data.as_deref())?;
             client.raw_post("/mixed_companies/search", &json_data).await
@@ -227,21 +231,22 @@ async fn handle_deals(cmd: DealsCommands) {
 async fn handle_deals_inner(cmd: DealsCommands) -> Result<serde_json::Value, ApiError> {
     let client = ApolloClient::new()?;
 
+    // Apollo uses /opportunities internally for deals
     match cmd {
         DealsCommands::Create { data } => {
             let json_data = read_json_input(data.as_deref())?;
-            client.raw_post("/deals", &json_data).await
+            client.raw_post("/opportunities", &json_data).await
         }
         DealsCommands::List { data } => {
-            let _json_data = read_json_input(data.as_deref())?;
-            client.raw_get("/deals").await
+            let json_data = read_json_input(data.as_deref())?;
+            client.raw_post("/opportunities/search", &json_data).await
         }
-        DealsCommands::Get { id } => client.raw_get(&format!("/deals/{}", id)).await,
+        DealsCommands::Get { id } => client.raw_get(&format!("/opportunities/{}", id)).await,
         DealsCommands::Update { id, data } => {
             let json_data = read_json_input(data.as_deref())?;
-            client.raw_patch(&format!("/deals/{}", id), &json_data).await
+            client.raw_patch(&format!("/opportunities/{}", id), &json_data).await
         }
-        DealsCommands::Stages => client.raw_get("/deal_stages").await,
+        DealsCommands::Stages => client.raw_get("/opportunity_stages").await,
     }
 }
 
@@ -261,14 +266,21 @@ async fn handle_sequences_inner(cmd: SequencesCommands) -> Result<serde_json::Va
             let json_data = read_json_input(data.as_deref())?;
             client.raw_post("/emailer_campaigns/search", &json_data).await
         }
-        SequencesCommands::AddContacts { data } => {
+        SequencesCommands::Activate { id } => {
+            client
+                .raw_post(&format!("/emailer_campaigns/{}/approve", id), &serde_json::json!({}))
+                .await
+        }
+        SequencesCommands::AddContacts { id, data } => {
             let json_data = read_json_input(data.as_deref())?;
-            client.raw_post("/contacts/add_to_sequence", &json_data).await
+            client
+                .raw_post(&format!("/emailer_campaigns/{}/add_contact_ids", id), &json_data)
+                .await
         }
         SequencesCommands::UpdateStatus { data } => {
             let json_data = read_json_input(data.as_deref())?;
             client
-                .raw_post("/contacts/update_sequence_status", &json_data)
+                .raw_post("/emailer_campaigns/remove_or_stop_contact_ids", &json_data)
                 .await
         }
         SequencesCommands::Emails { data } => {
@@ -277,7 +289,7 @@ async fn handle_sequences_inner(cmd: SequencesCommands) -> Result<serde_json::Va
         }
         SequencesCommands::EmailStats { id } => {
             client
-                .raw_get(&format!("/emailer_messages/{}/stats", id))
+                .raw_get(&format!("/emailer_messages/{}/activities", id))
                 .await
         }
     }
@@ -294,10 +306,13 @@ async fn handle_tasks(cmd: TasksCommands) {
 async fn handle_tasks_inner(cmd: TasksCommands) -> Result<serde_json::Value, ApiError> {
     let client = ApolloClient::new()?;
 
+    // Apollo only has bulk_create endpoint for tasks
     match cmd {
         TasksCommands::Create { data } => {
             let json_data = read_json_input(data.as_deref())?;
-            client.raw_post("/tasks", &json_data).await
+            // Wrap single task in array for bulk_create
+            let wrapped = serde_json::json!({"tasks": [json_data]});
+            client.raw_post("/tasks/bulk_create", &wrapped).await
         }
         TasksCommands::BulkCreate { data } => {
             let json_data = read_json_input(data.as_deref())?;
@@ -321,18 +336,19 @@ async fn handle_calls(cmd: CallsCommands) {
 async fn handle_calls_inner(cmd: CallsCommands) -> Result<serde_json::Value, ApiError> {
     let client = ApolloClient::new()?;
 
+    // Apollo uses /phone_calls for call records
     match cmd {
         CallsCommands::Create { data } => {
             let json_data = read_json_input(data.as_deref())?;
-            client.raw_post("/calls", &json_data).await
+            client.raw_post("/phone_calls", &json_data).await
         }
         CallsCommands::Search { data } => {
             let _json_data = read_json_input(data.as_deref())?;
-            client.raw_get("/calls/search").await
+            client.raw_get("/phone_calls/search").await
         }
         CallsCommands::Update { id, data } => {
             let json_data = read_json_input(data.as_deref())?;
-            client.raw_put(&format!("/calls/{}", id), &json_data).await
+            client.raw_put(&format!("/phone_calls/{}", id), &json_data).await
         }
     }
 }
@@ -349,14 +365,15 @@ async fn handle_misc_inner(cmd: MiscCommands) -> Result<serde_json::Value, ApiEr
     let client = ApolloClient::new()?;
 
     match cmd {
-        MiscCommands::Usage => client.raw_post("/usage", &serde_json::json!({})).await,
-        MiscCommands::Users => client.raw_get("/users").await,
+        MiscCommands::Health => client.raw_get("/auth/health").await,
+        MiscCommands::Usage => client.raw_post("/usage_stats/api_usage_stats", &serde_json::json!({})).await,
+        MiscCommands::Users => client.raw_get("/users/search").await,
         MiscCommands::EmailAccounts => client.raw_get("/email_accounts").await,
         MiscCommands::Lists => client.raw_get("/labels").await,
-        MiscCommands::CustomFields => client.raw_get("/typed_custom_fields").await,
+        MiscCommands::CustomFields => client.raw_get("/fields").await,
         MiscCommands::CreateCustomField { data } => {
             let json_data = read_json_input(data.as_deref())?;
-            client.raw_post("/typed_custom_fields", &json_data).await
+            client.raw_post("/fields", &json_data).await
         }
         MiscCommands::Fields => client.raw_get("/fields").await,
     }
