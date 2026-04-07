@@ -21,9 +21,14 @@
 ### Installation
 
 ```bash
-# Build from source
-cargo build --release
+# Install via npm (recommended)
+npm install -g apollo-io-cli
 
+# Or install via cargo
+cargo install --git https://github.com/Skelf-Research/apollo-io-cli
+
+# Or build from source
+cargo build --release
 # Binary is at ./target/release/apollo
 ```
 
