@@ -1,4 +1,5 @@
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
+use clap_complete::Shell;
 
 /// Apollo.io CLI - Agent-friendly interface for Apollo.io APIs
 ///
@@ -7,7 +8,7 @@ use clap::{Parser, Subcommand};
 /// contact management, deal tracking, and more.
 ///
 /// AUTHENTICATION:
-///   Set the APOLLO_API_KEY environment variable with your API key.
+///   Set the APOLLO_API_KEY environment variable, or run 'apollo auth login'.
 ///   Get your key from: https://app.apollo.io/ > Settings > Integrations > API
 ///
 /// QUICK START:
@@ -19,7 +20,9 @@ use clap::{Parser, Subcommand};
 ///   Free plan: 50 requests/minute, 600/day
 ///   Paid plans: 200 requests/minute, 2000/day
 ///
-/// All commands output JSON. Errors are also returned as JSON for easy parsing.
+/// All commands output JSON on stdout. Errors are also returned as JSON and
+/// set a non-zero exit code: 1 API/general, 2 usage, 3 auth/config,
+/// 4 not found, 5 rate limited, 6 network/timeout.
 ///
 /// For more information: https://docs.apollo.io/
 #[derive(Parser, Debug)]
@@ -34,6 +37,46 @@ use clap::{Parser, Subcommand};
 pub struct Cli {
     #[command(subcommand)]
     pub command: Commands,
+
+    #[command(flatten)]
+    pub global: GlobalArgs,
+}
+
+/// Flags accepted by every API command.
+#[derive(Args, Debug, Clone)]
+pub struct GlobalArgs {
+    /// Print the HTTP request that would be sent (API key redacted) and exit
+    /// without calling Apollo. No API key or credits needed.
+    #[arg(long, global = true)]
+    pub dry_run: bool,
+
+    /// Request timeout in seconds
+    #[arg(
+        long,
+        global = true,
+        env = "APOLLO_TIMEOUT",
+        default_value_t = 60,
+        value_name = "SECS"
+    )]
+    pub timeout: u64,
+
+    /// Retries for rate limits (429) and transient failures; 0 disables
+    #[arg(
+        long,
+        global = true,
+        env = "APOLLO_MAX_RETRIES",
+        default_value_t = 3,
+        value_name = "N"
+    )]
+    pub max_retries: u32,
+
+    /// Fetch every page of a paginated search (follows `page` until the last page)
+    #[arg(long, global = true)]
+    pub all: bool,
+
+    /// Upper bound on pages fetched by --all
+    #[arg(long, global = true, default_value_t = 10, value_name = "N")]
+    pub max_pages: u32,
 }
 
 #[derive(Subcommand, Debug)]
@@ -106,6 +149,18 @@ pub enum Commands {
         operation: String,
     },
 
+    /// Manage and check the stored API key
+    #[command(subcommand)]
+    Auth(AuthCommands),
+
+    /// Print a shell completion script
+    ///
+    /// Example: apollo completions bash > ~/.local/share/bash-completion/completions/apollo
+    Completions {
+        /// Shell to generate completions for
+        shell: Shell,
+    },
+
     /// Enrichment endpoints - Enrich people and organization data
     ///
     /// Use enrichment to add Apollo's data to records you already have.
@@ -176,6 +231,31 @@ pub enum Commands {
     /// custom fields, and more.
     #[command(subcommand)]
     Misc(MiscCommands),
+}
+
+// ============ Auth Commands ============
+
+#[derive(Subcommand, Debug)]
+pub enum AuthCommands {
+    /// Show where the API key comes from (key redacted)
+    Status {
+        /// Also call GET /auth/health to verify the key
+        #[arg(long)]
+        check: bool,
+    },
+
+    /// Save an API key to the config file (written with 0600 permissions)
+    ///
+    /// Reads the key from --api-key, or from stdin when omitted (keeps it out
+    /// of shell history): echo "$KEY" | apollo auth login
+    Login {
+        /// API key to store
+        #[arg(long)]
+        api_key: Option<String>,
+    },
+
+    /// Delete the stored config file
+    Logout,
 }
 
 // ============ Enrichment Commands ============
@@ -624,12 +704,12 @@ pub enum SequencesCommands {
 
     /// Update contact status in a sequence
     #[command(after_help = "PARAMETERS:\n  \
-        contact_id          string   [REQUIRED]  Contact ID\n  \
+        contact_ids         array    [REQUIRED]  Contact IDs to update\n  \
         emailer_campaign_id string   [REQUIRED]  Sequence ID\n  \
-        status              string   [REQUIRED]  New status (e.g., 'paused')\n\n\
+        mode                string   [optional]  'remove' or 'stop' (default: stop)\n\n\
         For full docs: apollo docs sequences.update-status")]
     UpdateStatus {
-        #[arg(short, long, help = "JSON with contact_id, emailer_campaign_id, status")]
+        #[arg(short, long, help = "JSON with contact_ids, emailer_campaign_id, mode")]
         data: Option<String>,
     },
 

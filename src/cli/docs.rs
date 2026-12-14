@@ -1,6 +1,6 @@
 //! Documentation registry for all Apollo.io API operations.
 //!
-//! This module provides comprehensive documentation for all 49 API operations,
+//! This module provides comprehensive documentation for all 52 API operations,
 //! including parameters, examples, and response hints.
 
 use serde::Serialize;
@@ -40,14 +40,54 @@ pub const ENRICHMENT_PEOPLE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "email", param_type: "string", required: false, description: "Person's email address" },
-        ParamDoc { name: "first_name", param_type: "string", required: false, description: "Person's first name" },
-        ParamDoc { name: "last_name", param_type: "string", required: false, description: "Person's last name" },
-        ParamDoc { name: "organization_name", param_type: "string", required: false, description: "Company name" },
-        ParamDoc { name: "domain", param_type: "string", required: false, description: "Company domain" },
-        ParamDoc { name: "linkedin_url", param_type: "string", required: false, description: "LinkedIn profile URL" },
-        ParamDoc { name: "reveal_personal_emails", param_type: "boolean", required: false, description: "Include personal emails in results" },
-        ParamDoc { name: "reveal_phone_number", param_type: "boolean", required: false, description: "Include phone numbers in results" },
+        ParamDoc {
+            name: "email",
+            param_type: "string",
+            required: false,
+            description: "Person's email address",
+        },
+        ParamDoc {
+            name: "first_name",
+            param_type: "string",
+            required: false,
+            description: "Person's first name",
+        },
+        ParamDoc {
+            name: "last_name",
+            param_type: "string",
+            required: false,
+            description: "Person's last name",
+        },
+        ParamDoc {
+            name: "organization_name",
+            param_type: "string",
+            required: false,
+            description: "Company name",
+        },
+        ParamDoc {
+            name: "domain",
+            param_type: "string",
+            required: false,
+            description: "Company domain",
+        },
+        ParamDoc {
+            name: "linkedin_url",
+            param_type: "string",
+            required: false,
+            description: "LinkedIn profile URL",
+        },
+        ParamDoc {
+            name: "reveal_personal_emails",
+            param_type: "boolean",
+            required: false,
+            description: "Include personal emails in results",
+        },
+        ParamDoc {
+            name: "reveal_phone_number",
+            param_type: "boolean",
+            required: false,
+            description: "Include phone numbers in results",
+        },
     ],
     example_data: r#"{"email": "john@example.com", "reveal_personal_emails": true}"#,
     notes: Some("At least one identifier is required: email, name+company, or LinkedIn URL"),
@@ -61,9 +101,24 @@ pub const ENRICHMENT_PEOPLE_BULK: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "details", param_type: "array", required: true, description: "Array of person objects (max 10)" },
-        ParamDoc { name: "reveal_personal_emails", param_type: "boolean", required: false, description: "Include personal emails" },
-        ParamDoc { name: "reveal_phone_number", param_type: "boolean", required: false, description: "Include phone numbers" },
+        ParamDoc {
+            name: "details",
+            param_type: "array",
+            required: true,
+            description: "Array of person objects (max 10)",
+        },
+        ParamDoc {
+            name: "reveal_personal_emails",
+            param_type: "boolean",
+            required: false,
+            description: "Include personal emails",
+        },
+        ParamDoc {
+            name: "reveal_phone_number",
+            param_type: "boolean",
+            required: false,
+            description: "Include phone numbers",
+        },
     ],
     example_data: r#"{"details": [{"email": "john@example.com"}, {"email": "jane@example.com"}]}"#,
     notes: Some("Maximum 10 people per request"),
@@ -76,9 +131,12 @@ pub const ENRICHMENT_ORGANIZATION: OperationDoc = OperationDoc {
     endpoint: "GET /organizations/enrich",
     method: "GET",
     requires_id: false,
-    parameters: &[
-        ParamDoc { name: "domain", param_type: "string", required: true, description: "Company domain (e.g., example.com)" },
-    ],
+    parameters: &[ParamDoc {
+        name: "domain",
+        param_type: "string",
+        required: true,
+        description: "Company domain (e.g., example.com)",
+    }],
     example_data: r#"{"domain": "openai.com"}"#,
     notes: None,
 };
@@ -90,9 +148,12 @@ pub const ENRICHMENT_ORGANIZATION_BULK: OperationDoc = OperationDoc {
     endpoint: "POST /organizations/bulk_enrich",
     method: "POST",
     requires_id: false,
-    parameters: &[
-        ParamDoc { name: "domains", param_type: "array", required: true, description: "Array of domain strings" },
-    ],
+    parameters: &[ParamDoc {
+        name: "domains",
+        param_type: "array",
+        required: true,
+        description: "Array of domain strings",
+    }],
     example_data: r#"{"domains": ["openai.com", "anthropic.com", "google.com"]}"#,
     notes: None,
 };
@@ -109,17 +170,59 @@ pub const SEARCH_PEOPLE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "q_keywords", param_type: "string", required: false, description: "Search keywords" },
-        ParamDoc { name: "person_titles", param_type: "array", required: false, description: "Job titles to filter (e.g., [\"CTO\", \"VP Engineering\"])" },
-        ParamDoc { name: "person_locations", param_type: "array", required: false, description: "Locations (e.g., [\"San Francisco, CA\"])" },
-        ParamDoc { name: "person_seniorities", param_type: "array", required: false, description: "Seniority levels" },
-        ParamDoc { name: "organization_domains", param_type: "array", required: false, description: "Company domains to filter" },
-        ParamDoc { name: "organization_locations", param_type: "array", required: false, description: "Company locations" },
-        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number (default: 1)" },
-        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page (default: 25)" },
+        ParamDoc {
+            name: "q_keywords",
+            param_type: "string",
+            required: false,
+            description: "Search keywords",
+        },
+        ParamDoc {
+            name: "person_titles",
+            param_type: "array",
+            required: false,
+            description: "Job titles to filter (e.g., [\"CTO\", \"VP Engineering\"])",
+        },
+        ParamDoc {
+            name: "person_locations",
+            param_type: "array",
+            required: false,
+            description: "Locations (e.g., [\"San Francisco, CA\"])",
+        },
+        ParamDoc {
+            name: "person_seniorities",
+            param_type: "array",
+            required: false,
+            description: "Seniority levels",
+        },
+        ParamDoc {
+            name: "organization_domains",
+            param_type: "array",
+            required: false,
+            description: "Company domains to filter",
+        },
+        ParamDoc {
+            name: "organization_locations",
+            param_type: "array",
+            required: false,
+            description: "Company locations",
+        },
+        ParamDoc {
+            name: "page",
+            param_type: "integer",
+            required: false,
+            description: "Page number (default: 1)",
+        },
+        ParamDoc {
+            name: "per_page",
+            param_type: "integer",
+            required: false,
+            description: "Results per page (default: 25)",
+        },
     ],
     example_data: r#"{"q_keywords": "software engineer", "person_titles": ["CTO"], "per_page": 10}"#,
-    notes: Some("CREDITS: Consumes API credits. TIP: Use search.people-api for credit-free prospecting."),
+    notes: Some(
+        "CREDITS: Consumes API credits. TIP: Use search.people-api for credit-free prospecting.",
+    ),
 };
 
 pub const SEARCH_PEOPLE_API: OperationDoc = OperationDoc {
@@ -150,12 +253,42 @@ pub const SEARCH_ORGANIZATIONS: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "q_keywords", param_type: "string", required: false, description: "Search keywords" },
-        ParamDoc { name: "organization_locations", param_type: "array", required: false, description: "Company locations" },
-        ParamDoc { name: "organization_num_employees_ranges", param_type: "array", required: false, description: "Employee count ranges" },
-        ParamDoc { name: "organization_industry_tag_ids", param_type: "array", required: false, description: "Industry filter IDs" },
-        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number" },
-        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page" },
+        ParamDoc {
+            name: "q_keywords",
+            param_type: "string",
+            required: false,
+            description: "Search keywords",
+        },
+        ParamDoc {
+            name: "organization_locations",
+            param_type: "array",
+            required: false,
+            description: "Company locations",
+        },
+        ParamDoc {
+            name: "organization_num_employees_ranges",
+            param_type: "array",
+            required: false,
+            description: "Employee count ranges",
+        },
+        ParamDoc {
+            name: "organization_industry_tag_ids",
+            param_type: "array",
+            required: false,
+            description: "Industry filter IDs",
+        },
+        ParamDoc {
+            name: "page",
+            param_type: "integer",
+            required: false,
+            description: "Page number",
+        },
+        ParamDoc {
+            name: "per_page",
+            param_type: "integer",
+            required: false,
+            description: "Results per page",
+        },
     ],
     example_data: r#"{"q_keywords": "artificial intelligence", "per_page": 10}"#,
     notes: None,
@@ -193,10 +326,30 @@ pub const SEARCH_NEWS: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "q_keywords", param_type: "string", required: false, description: "Search keywords" },
-        ParamDoc { name: "organization_ids", param_type: "array", required: false, description: "Filter by organization IDs" },
-        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number" },
-        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page" },
+        ParamDoc {
+            name: "q_keywords",
+            param_type: "string",
+            required: false,
+            description: "Search keywords",
+        },
+        ParamDoc {
+            name: "organization_ids",
+            param_type: "array",
+            required: false,
+            description: "Filter by organization IDs",
+        },
+        ParamDoc {
+            name: "page",
+            param_type: "integer",
+            required: false,
+            description: "Page number",
+        },
+        ParamDoc {
+            name: "per_page",
+            param_type: "integer",
+            required: false,
+            description: "Results per page",
+        },
     ],
     example_data: r#"{"q_keywords": "funding", "per_page": 10}"#,
     notes: None,
@@ -214,14 +367,54 @@ pub const CONTACTS_CREATE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "first_name", param_type: "string", required: true, description: "Contact's first name" },
-        ParamDoc { name: "last_name", param_type: "string", required: false, description: "Contact's last name" },
-        ParamDoc { name: "email", param_type: "string", required: false, description: "Email address" },
-        ParamDoc { name: "title", param_type: "string", required: false, description: "Job title" },
-        ParamDoc { name: "organization_name", param_type: "string", required: false, description: "Company name" },
-        ParamDoc { name: "account_id", param_type: "string", required: false, description: "Associated account ID" },
-        ParamDoc { name: "owner_id", param_type: "string", required: false, description: "Owner user ID" },
-        ParamDoc { name: "label_names", param_type: "array", required: false, description: "Labels to apply" },
+        ParamDoc {
+            name: "first_name",
+            param_type: "string",
+            required: true,
+            description: "Contact's first name",
+        },
+        ParamDoc {
+            name: "last_name",
+            param_type: "string",
+            required: false,
+            description: "Contact's last name",
+        },
+        ParamDoc {
+            name: "email",
+            param_type: "string",
+            required: false,
+            description: "Email address",
+        },
+        ParamDoc {
+            name: "title",
+            param_type: "string",
+            required: false,
+            description: "Job title",
+        },
+        ParamDoc {
+            name: "organization_name",
+            param_type: "string",
+            required: false,
+            description: "Company name",
+        },
+        ParamDoc {
+            name: "account_id",
+            param_type: "string",
+            required: false,
+            description: "Associated account ID",
+        },
+        ParamDoc {
+            name: "owner_id",
+            param_type: "string",
+            required: false,
+            description: "Owner user ID",
+        },
+        ParamDoc {
+            name: "label_names",
+            param_type: "array",
+            required: false,
+            description: "Labels to apply",
+        },
     ],
     example_data: r#"{"first_name": "John", "last_name": "Doe", "email": "john@example.com"}"#,
     notes: None,
@@ -247,10 +440,30 @@ pub const CONTACTS_UPDATE: OperationDoc = OperationDoc {
     method: "PATCH",
     requires_id: true,
     parameters: &[
-        ParamDoc { name: "first_name", param_type: "string", required: false, description: "Updated first name" },
-        ParamDoc { name: "last_name", param_type: "string", required: false, description: "Updated last name" },
-        ParamDoc { name: "email", param_type: "string", required: false, description: "Updated email" },
-        ParamDoc { name: "title", param_type: "string", required: false, description: "Updated title" },
+        ParamDoc {
+            name: "first_name",
+            param_type: "string",
+            required: false,
+            description: "Updated first name",
+        },
+        ParamDoc {
+            name: "last_name",
+            param_type: "string",
+            required: false,
+            description: "Updated last name",
+        },
+        ParamDoc {
+            name: "email",
+            param_type: "string",
+            required: false,
+            description: "Updated email",
+        },
+        ParamDoc {
+            name: "title",
+            param_type: "string",
+            required: false,
+            description: "Updated title",
+        },
     ],
     example_data: r#"{"title": "Senior Software Engineer"}"#,
     notes: Some("Requires --id flag with contact ID"),
@@ -264,11 +477,36 @@ pub const CONTACTS_SEARCH: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "q_keywords", param_type: "string", required: false, description: "Search keywords" },
-        ParamDoc { name: "contact_stage_ids", param_type: "array", required: false, description: "Filter by stage IDs" },
-        ParamDoc { name: "owner_ids", param_type: "array", required: false, description: "Filter by owner IDs" },
-        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number" },
-        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page" },
+        ParamDoc {
+            name: "q_keywords",
+            param_type: "string",
+            required: false,
+            description: "Search keywords",
+        },
+        ParamDoc {
+            name: "contact_stage_ids",
+            param_type: "array",
+            required: false,
+            description: "Filter by stage IDs",
+        },
+        ParamDoc {
+            name: "owner_ids",
+            param_type: "array",
+            required: false,
+            description: "Filter by owner IDs",
+        },
+        ParamDoc {
+            name: "page",
+            param_type: "integer",
+            required: false,
+            description: "Page number",
+        },
+        ParamDoc {
+            name: "per_page",
+            param_type: "integer",
+            required: false,
+            description: "Results per page",
+        },
     ],
     example_data: r#"{"q_keywords": "john", "per_page": 25}"#,
     notes: None,
@@ -281,9 +519,12 @@ pub const CONTACTS_BULK_CREATE: OperationDoc = OperationDoc {
     endpoint: "POST /contacts/bulk_create",
     method: "POST",
     requires_id: false,
-    parameters: &[
-        ParamDoc { name: "contacts", param_type: "array", required: true, description: "Array of contact objects" },
-    ],
+    parameters: &[ParamDoc {
+        name: "contacts",
+        param_type: "array",
+        required: true,
+        description: "Array of contact objects",
+    }],
     example_data: r#"{"contacts": [{"first_name": "John", "email": "john@example.com"}]}"#,
     notes: None,
 };
@@ -295,9 +536,12 @@ pub const CONTACTS_BULK_UPDATE: OperationDoc = OperationDoc {
     endpoint: "POST /contacts/bulk_update",
     method: "POST",
     requires_id: false,
-    parameters: &[
-        ParamDoc { name: "contacts", param_type: "array", required: true, description: "Array of contact updates with IDs" },
-    ],
+    parameters: &[ParamDoc {
+        name: "contacts",
+        param_type: "array",
+        required: true,
+        description: "Array of contact updates with IDs",
+    }],
     example_data: r#"{"contacts": [{"id": "con_abc", "title": "Manager"}]}"#,
     notes: None,
 };
@@ -310,8 +554,18 @@ pub const CONTACTS_BULK_STAGE_UPDATE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "contact_ids", param_type: "array", required: true, description: "Contact IDs to update" },
-        ParamDoc { name: "contact_stage_id", param_type: "string", required: true, description: "New stage ID" },
+        ParamDoc {
+            name: "contact_ids",
+            param_type: "array",
+            required: true,
+            description: "Contact IDs to update",
+        },
+        ParamDoc {
+            name: "contact_stage_id",
+            param_type: "string",
+            required: true,
+            description: "New stage ID",
+        },
     ],
     example_data: r#"{"contact_ids": ["con_abc", "con_def"], "contact_stage_id": "stage_qualified"}"#,
     notes: None,
@@ -325,8 +579,18 @@ pub const CONTACTS_BULK_OWNER_UPDATE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "contact_ids", param_type: "array", required: true, description: "Contact IDs to update" },
-        ParamDoc { name: "owner_id", param_type: "string", required: true, description: "New owner user ID" },
+        ParamDoc {
+            name: "contact_ids",
+            param_type: "array",
+            required: true,
+            description: "Contact IDs to update",
+        },
+        ParamDoc {
+            name: "owner_id",
+            param_type: "string",
+            required: true,
+            description: "New owner user ID",
+        },
     ],
     example_data: r#"{"contact_ids": ["con_abc", "con_def"], "owner_id": "user_xyz"}"#,
     notes: None,
@@ -356,9 +620,24 @@ pub const ACCOUNTS_CREATE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "name", param_type: "string", required: true, description: "Account name" },
-        ParamDoc { name: "domain", param_type: "string", required: false, description: "Company domain" },
-        ParamDoc { name: "owner_id", param_type: "string", required: false, description: "Owner user ID" },
+        ParamDoc {
+            name: "name",
+            param_type: "string",
+            required: true,
+            description: "Account name",
+        },
+        ParamDoc {
+            name: "domain",
+            param_type: "string",
+            required: false,
+            description: "Company domain",
+        },
+        ParamDoc {
+            name: "owner_id",
+            param_type: "string",
+            required: false,
+            description: "Owner user ID",
+        },
     ],
     example_data: r#"{"name": "Acme Corporation", "domain": "acme.com"}"#,
     notes: None,
@@ -384,8 +663,18 @@ pub const ACCOUNTS_UPDATE: OperationDoc = OperationDoc {
     method: "PATCH",
     requires_id: true,
     parameters: &[
-        ParamDoc { name: "name", param_type: "string", required: false, description: "Updated name" },
-        ParamDoc { name: "domain", param_type: "string", required: false, description: "Updated domain" },
+        ParamDoc {
+            name: "name",
+            param_type: "string",
+            required: false,
+            description: "Updated name",
+        },
+        ParamDoc {
+            name: "domain",
+            param_type: "string",
+            required: false,
+            description: "Updated domain",
+        },
     ],
     example_data: r#"{"name": "Acme Corp International"}"#,
     notes: Some("Requires --id flag with account ID"),
@@ -399,11 +688,36 @@ pub const ACCOUNTS_SEARCH: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "q_keywords", param_type: "string", required: false, description: "Search keywords" },
-        ParamDoc { name: "account_stage_ids", param_type: "array", required: false, description: "Filter by stage IDs" },
-        ParamDoc { name: "owner_ids", param_type: "array", required: false, description: "Filter by owner IDs" },
-        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number" },
-        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page" },
+        ParamDoc {
+            name: "q_keywords",
+            param_type: "string",
+            required: false,
+            description: "Search keywords",
+        },
+        ParamDoc {
+            name: "account_stage_ids",
+            param_type: "array",
+            required: false,
+            description: "Filter by stage IDs",
+        },
+        ParamDoc {
+            name: "owner_ids",
+            param_type: "array",
+            required: false,
+            description: "Filter by owner IDs",
+        },
+        ParamDoc {
+            name: "page",
+            param_type: "integer",
+            required: false,
+            description: "Page number",
+        },
+        ParamDoc {
+            name: "per_page",
+            param_type: "integer",
+            required: false,
+            description: "Results per page",
+        },
     ],
     example_data: r#"{"q_keywords": "technology", "per_page": 25}"#,
     notes: None,
@@ -416,9 +730,12 @@ pub const ACCOUNTS_BULK_CREATE: OperationDoc = OperationDoc {
     endpoint: "POST /accounts/bulk_create",
     method: "POST",
     requires_id: false,
-    parameters: &[
-        ParamDoc { name: "accounts", param_type: "array", required: true, description: "Array of account objects" },
-    ],
+    parameters: &[ParamDoc {
+        name: "accounts",
+        param_type: "array",
+        required: true,
+        description: "Array of account objects",
+    }],
     example_data: r#"{"accounts": [{"name": "Company A", "domain": "companya.com"}]}"#,
     notes: None,
 };
@@ -430,9 +747,12 @@ pub const ACCOUNTS_BULK_UPDATE: OperationDoc = OperationDoc {
     endpoint: "POST /accounts/bulk_update",
     method: "POST",
     requires_id: false,
-    parameters: &[
-        ParamDoc { name: "accounts", param_type: "array", required: true, description: "Array of account updates with IDs" },
-    ],
+    parameters: &[ParamDoc {
+        name: "accounts",
+        param_type: "array",
+        required: true,
+        description: "Array of account updates with IDs",
+    }],
     example_data: r#"{"accounts": [{"id": "acc_abc", "name": "Updated Company A"}]}"#,
     notes: None,
 };
@@ -445,8 +765,18 @@ pub const ACCOUNTS_BULK_OWNER_UPDATE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "account_ids", param_type: "array", required: true, description: "Account IDs to update" },
-        ParamDoc { name: "owner_id", param_type: "string", required: true, description: "New owner user ID" },
+        ParamDoc {
+            name: "account_ids",
+            param_type: "array",
+            required: true,
+            description: "Account IDs to update",
+        },
+        ParamDoc {
+            name: "owner_id",
+            param_type: "string",
+            required: true,
+            description: "New owner user ID",
+        },
     ],
     example_data: r#"{"account_ids": ["acc_abc", "acc_def"], "owner_id": "user_xyz"}"#,
     notes: None,
@@ -476,12 +806,42 @@ pub const DEALS_CREATE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "name", param_type: "string", required: true, description: "Deal name" },
-        ParamDoc { name: "amount", param_type: "number", required: false, description: "Deal amount" },
-        ParamDoc { name: "opportunity_stage_id", param_type: "string", required: false, description: "Deal stage ID (use deals.stages to list)" },
-        ParamDoc { name: "account_id", param_type: "string", required: false, description: "Associated account ID" },
-        ParamDoc { name: "owner_id", param_type: "string", required: false, description: "Owner user ID" },
-        ParamDoc { name: "closed_date", param_type: "string", required: false, description: "Expected close date (ISO 8601)" },
+        ParamDoc {
+            name: "name",
+            param_type: "string",
+            required: true,
+            description: "Deal name",
+        },
+        ParamDoc {
+            name: "amount",
+            param_type: "number",
+            required: false,
+            description: "Deal amount",
+        },
+        ParamDoc {
+            name: "opportunity_stage_id",
+            param_type: "string",
+            required: false,
+            description: "Deal stage ID (use deals.stages to list)",
+        },
+        ParamDoc {
+            name: "account_id",
+            param_type: "string",
+            required: false,
+            description: "Associated account ID",
+        },
+        ParamDoc {
+            name: "owner_id",
+            param_type: "string",
+            required: false,
+            description: "Owner user ID",
+        },
+        ParamDoc {
+            name: "closed_date",
+            param_type: "string",
+            required: false,
+            description: "Expected close date (ISO 8601)",
+        },
     ],
     example_data: r#"{"name": "Enterprise License", "amount": 50000, "account_id": "acc_abc123"}"#,
     notes: Some("Requires master API key. Apollo uses 'opportunities' internally for deals."),
@@ -495,8 +855,18 @@ pub const DEALS_LIST: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number (default: 1)" },
-        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page (default: 25)" },
+        ParamDoc {
+            name: "page",
+            param_type: "integer",
+            required: false,
+            description: "Page number (default: 1)",
+        },
+        ParamDoc {
+            name: "per_page",
+            param_type: "integer",
+            required: false,
+            description: "Results per page (default: 25)",
+        },
     ],
     example_data: r#"{"page": 1, "per_page": 25}"#,
     notes: Some("Requires master API key. Limit: 50,000 records (100/page, 500 pages max)."),
@@ -522,9 +892,24 @@ pub const DEALS_UPDATE: OperationDoc = OperationDoc {
     method: "PATCH",
     requires_id: true,
     parameters: &[
-        ParamDoc { name: "name", param_type: "string", required: false, description: "Updated name" },
-        ParamDoc { name: "amount", param_type: "number", required: false, description: "Updated amount" },
-        ParamDoc { name: "opportunity_stage_id", param_type: "string", required: false, description: "New stage ID" },
+        ParamDoc {
+            name: "name",
+            param_type: "string",
+            required: false,
+            description: "Updated name",
+        },
+        ParamDoc {
+            name: "amount",
+            param_type: "number",
+            required: false,
+            description: "Updated amount",
+        },
+        ParamDoc {
+            name: "opportunity_stage_id",
+            param_type: "string",
+            required: false,
+            description: "New stage ID",
+        },
     ],
     example_data: r#"{"amount": 75000, "opportunity_stage_id": "stage_closed_won"}"#,
     notes: Some("Requires --id flag with deal ID. Requires master API key."),
@@ -554,9 +939,24 @@ pub const SEQUENCES_SEARCH: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "q_keywords", param_type: "string", required: false, description: "Search keywords" },
-        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number" },
-        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page" },
+        ParamDoc {
+            name: "q_keywords",
+            param_type: "string",
+            required: false,
+            description: "Search keywords",
+        },
+        ParamDoc {
+            name: "page",
+            param_type: "integer",
+            required: false,
+            description: "Page number",
+        },
+        ParamDoc {
+            name: "per_page",
+            param_type: "integer",
+            required: false,
+            description: "Results per page",
+        },
     ],
     example_data: r#"{"q_keywords": "onboarding", "per_page": 10}"#,
     notes: Some("Requires master API key."),
@@ -598,12 +998,29 @@ pub const SEQUENCES_UPDATE_STATUS: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "contact_ids", param_type: "array", required: true, description: "Contact IDs to remove/stop" },
-        ParamDoc { name: "emailer_campaign_id", param_type: "string", required: true, description: "Sequence ID" },
-        ParamDoc { name: "mode", param_type: "string", required: false, description: "Mode: 'remove' or 'stop' (default: stop)" },
+        ParamDoc {
+            name: "contact_ids",
+            param_type: "array",
+            required: true,
+            description: "Contact IDs to remove/stop",
+        },
+        ParamDoc {
+            name: "emailer_campaign_id",
+            param_type: "string",
+            required: true,
+            description: "Sequence ID",
+        },
+        ParamDoc {
+            name: "mode",
+            param_type: "string",
+            required: false,
+            description: "Mode: 'remove' or 'stop' (default: stop)",
+        },
     ],
     example_data: r#"{"contact_ids": ["con_abc"], "emailer_campaign_id": "seq_xyz", "mode": "stop"}"#,
-    notes: Some("Requires master API key. Use to mark contacts as finished or remove from sequence."),
+    notes: Some(
+        "Requires master API key. Use to mark contacts as finished or remove from sequence.",
+    ),
 };
 
 pub const SEQUENCES_EMAILS: OperationDoc = OperationDoc {
@@ -642,13 +1059,48 @@ pub const TASKS_CREATE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "type", param_type: "string", required: true, description: "Task type (e.g., 'call', 'email', 'other')" },
-        ParamDoc { name: "priority", param_type: "string", required: false, description: "Priority level" },
-        ParamDoc { name: "due_at", param_type: "string", required: false, description: "Due date (ISO 8601)" },
-        ParamDoc { name: "contact_id", param_type: "string", required: false, description: "Associated contact ID" },
-        ParamDoc { name: "account_id", param_type: "string", required: false, description: "Associated account ID" },
-        ParamDoc { name: "user_id", param_type: "string", required: false, description: "Assigned user ID" },
-        ParamDoc { name: "note", param_type: "string", required: false, description: "Task description" },
+        ParamDoc {
+            name: "type",
+            param_type: "string",
+            required: true,
+            description: "Task type (e.g., 'call', 'email', 'other')",
+        },
+        ParamDoc {
+            name: "priority",
+            param_type: "string",
+            required: false,
+            description: "Priority level",
+        },
+        ParamDoc {
+            name: "due_at",
+            param_type: "string",
+            required: false,
+            description: "Due date (ISO 8601)",
+        },
+        ParamDoc {
+            name: "contact_id",
+            param_type: "string",
+            required: false,
+            description: "Associated contact ID",
+        },
+        ParamDoc {
+            name: "account_id",
+            param_type: "string",
+            required: false,
+            description: "Associated account ID",
+        },
+        ParamDoc {
+            name: "user_id",
+            param_type: "string",
+            required: false,
+            description: "Assigned user ID",
+        },
+        ParamDoc {
+            name: "note",
+            param_type: "string",
+            required: false,
+            description: "Task description",
+        },
     ],
     example_data: r#"{"type": "call", "priority": "high", "contact_id": "con_abc123", "note": "Follow up on proposal"}"#,
     notes: Some("Requires master API key. Internally wraps single task in bulk_create."),
@@ -661,9 +1113,12 @@ pub const TASKS_BULK_CREATE: OperationDoc = OperationDoc {
     endpoint: "POST /tasks/bulk_create",
     method: "POST",
     requires_id: false,
-    parameters: &[
-        ParamDoc { name: "tasks", param_type: "array", required: true, description: "Array of task objects" },
-    ],
+    parameters: &[ParamDoc {
+        name: "tasks",
+        param_type: "array",
+        required: true,
+        description: "Array of task objects",
+    }],
     example_data: r#"{"tasks": [{"type": "call", "contact_id": "con_abc", "note": "Call John"}]}"#,
     notes: None,
 };
@@ -676,11 +1131,36 @@ pub const TASKS_SEARCH: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "user_ids", param_type: "array", required: false, description: "Filter by assigned users" },
-        ParamDoc { name: "type", param_type: "string", required: false, description: "Filter by task type" },
-        ParamDoc { name: "completed", param_type: "boolean", required: false, description: "Filter by completion status" },
-        ParamDoc { name: "page", param_type: "integer", required: false, description: "Page number" },
-        ParamDoc { name: "per_page", param_type: "integer", required: false, description: "Results per page" },
+        ParamDoc {
+            name: "user_ids",
+            param_type: "array",
+            required: false,
+            description: "Filter by assigned users",
+        },
+        ParamDoc {
+            name: "type",
+            param_type: "string",
+            required: false,
+            description: "Filter by task type",
+        },
+        ParamDoc {
+            name: "completed",
+            param_type: "boolean",
+            required: false,
+            description: "Filter by completion status",
+        },
+        ParamDoc {
+            name: "page",
+            param_type: "integer",
+            required: false,
+            description: "Page number",
+        },
+        ParamDoc {
+            name: "per_page",
+            param_type: "integer",
+            required: false,
+            description: "Results per page",
+        },
     ],
     example_data: r#"{"completed": false, "per_page": 25}"#,
     notes: None,
@@ -698,12 +1178,42 @@ pub const CALLS_CREATE: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "contact_id", param_type: "string", required: true, description: "Contact ID" },
-        ParamDoc { name: "user_id", param_type: "string", required: false, description: "User who made the call" },
-        ParamDoc { name: "disposition", param_type: "string", required: false, description: "Call disposition" },
-        ParamDoc { name: "duration", param_type: "integer", required: false, description: "Call duration in seconds" },
-        ParamDoc { name: "note", param_type: "string", required: false, description: "Call notes" },
-        ParamDoc { name: "called_at", param_type: "string", required: false, description: "Call timestamp (ISO 8601)" },
+        ParamDoc {
+            name: "contact_id",
+            param_type: "string",
+            required: true,
+            description: "Contact ID",
+        },
+        ParamDoc {
+            name: "user_id",
+            param_type: "string",
+            required: false,
+            description: "User who made the call",
+        },
+        ParamDoc {
+            name: "disposition",
+            param_type: "string",
+            required: false,
+            description: "Call disposition",
+        },
+        ParamDoc {
+            name: "duration",
+            param_type: "integer",
+            required: false,
+            description: "Call duration in seconds",
+        },
+        ParamDoc {
+            name: "note",
+            param_type: "string",
+            required: false,
+            description: "Call notes",
+        },
+        ParamDoc {
+            name: "called_at",
+            param_type: "string",
+            required: false,
+            description: "Call timestamp (ISO 8601)",
+        },
     ],
     example_data: r#"{"contact_id": "con_abc123", "disposition": "connected", "duration": 300, "note": "Discussed pricing"}"#,
     notes: Some("Requires master API key."),
@@ -729,9 +1239,24 @@ pub const CALLS_UPDATE: OperationDoc = OperationDoc {
     method: "PUT",
     requires_id: true,
     parameters: &[
-        ParamDoc { name: "disposition", param_type: "string", required: false, description: "Updated disposition" },
-        ParamDoc { name: "duration", param_type: "integer", required: false, description: "Updated duration" },
-        ParamDoc { name: "note", param_type: "string", required: false, description: "Updated notes" },
+        ParamDoc {
+            name: "disposition",
+            param_type: "string",
+            required: false,
+            description: "Updated disposition",
+        },
+        ParamDoc {
+            name: "duration",
+            param_type: "integer",
+            required: false,
+            description: "Updated duration",
+        },
+        ParamDoc {
+            name: "note",
+            param_type: "string",
+            required: false,
+            description: "Updated notes",
+        },
     ],
     example_data: r#"{"note": "Updated: Customer agreed to schedule demo"}"#,
     notes: Some("Requires --id flag with call record ID. Requires master API key."),
@@ -821,9 +1346,24 @@ pub const MISC_CREATE_CUSTOM_FIELD: OperationDoc = OperationDoc {
     method: "POST",
     requires_id: false,
     parameters: &[
-        ParamDoc { name: "name", param_type: "string", required: true, description: "Field name" },
-        ParamDoc { name: "type", param_type: "string", required: true, description: "Field type (text, number, dropdown, etc.)" },
-        ParamDoc { name: "modality", param_type: "string", required: true, description: "'contact', 'account', or 'opportunity'" },
+        ParamDoc {
+            name: "name",
+            param_type: "string",
+            required: true,
+            description: "Field name",
+        },
+        ParamDoc {
+            name: "type",
+            param_type: "string",
+            required: true,
+            description: "Field type (text, number, dropdown, etc.)",
+        },
+        ParamDoc {
+            name: "modality",
+            param_type: "string",
+            required: true,
+            description: "'contact', 'account', or 'opportunity'",
+        },
     ],
     example_data: r#"{"name": "Customer Tier", "type": "dropdown", "modality": "account"}"#,
     notes: Some("Requires master API key."),
@@ -840,6 +1380,38 @@ pub const MISC_FIELDS: OperationDoc = OperationDoc {
     example_data: r#"{}"#,
     notes: None,
 };
+
+/// Cost/side-effect class of an operation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpKind {
+    /// Read-only and credit-free: safe to retry.
+    Read,
+    /// May consume Apollo credits.
+    Credit,
+    /// Creates or changes data in Apollo.
+    Write,
+}
+
+pub fn op_kind(doc: &OperationDoc) -> OpKind {
+    match doc.operation {
+        "enrichment.people"
+        | "enrichment.people-bulk"
+        | "enrichment.organization"
+        | "enrichment.organization-bulk"
+        | "search.people"
+        | "search.organizations"
+        | "search.news" => OpKind::Credit,
+        "search.people-api" | "contacts.search" | "accounts.search" | "deals.list"
+        | "sequences.search" | "tasks.search" | "misc.usage" => OpKind::Read,
+        _ if doc.method == "GET" => OpKind::Read,
+        _ => OpKind::Write,
+    }
+}
+
+/// Whether the operation accepts `page`, i.e. supports `--all`.
+pub fn is_paginated(doc: &OperationDoc) -> bool {
+    doc.parameters.iter().any(|p| p.name == "page")
+}
 
 // ============================================================================
 // REGISTRY
@@ -951,13 +1523,23 @@ pub fn format_operation_text(doc: &OperationDoc) -> String {
     output.push_str(&format!("{} - {}\n\n", doc.operation, doc.description));
 
     // Endpoint
-    output.push_str(&format!("ENDPOINT: {}\n\n", doc.endpoint));
+    output.push_str(&format!("ENDPOINT: {}\n", doc.endpoint));
+    let cost = match op_kind(doc) {
+        OpKind::Read => "read-only",
+        OpKind::Credit => "may consume Apollo credits",
+        OpKind::Write => "creates or changes data",
+    };
+    output.push_str(&format!("EFFECT:   {} (preview with --dry-run)\n\n", cost));
 
     // Parameters
     if !doc.parameters.is_empty() {
         output.push_str("PARAMETERS:\n");
         for param in doc.parameters {
-            let req_marker = if param.required { "[REQUIRED]" } else { "[optional]" };
+            let req_marker = if param.required {
+                "[REQUIRED]"
+            } else {
+                "[optional]"
+            };
             output.push_str(&format!(
                 "  {:20} {:10} {:10} {}\n",
                 param.name, param.param_type, req_marker, param.description
@@ -1017,6 +1599,9 @@ pub fn format_operation_json(doc: &OperationDoc) -> serde_json::Value {
         "endpoint": doc.endpoint,
         "method": doc.method,
         "requires_id": doc.requires_id,
+        "credit_consuming": op_kind(doc) == OpKind::Credit,
+        "mutating": op_kind(doc) == OpKind::Write,
+        "paginated": is_paginated(doc),
         "parameters": params,
         "required_params": required_params,
         "optional_params": optional_params,
