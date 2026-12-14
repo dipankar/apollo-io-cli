@@ -37,8 +37,10 @@ Operations follow the pattern `category.action`:
 
 | Parameter | Used By | Description |
 |-----------|---------|-------------|
-| `--data`, `-d` | All write operations | JSON data for the request |
+| `--data`, `-d` | Operations with parameters | JSON request body; for GET operations it is sent as query parameters |
 | `--id` | Get/Update operations | Resource ID |
+| `--dry-run` | All API operations | Print the request without sending it |
+| `--all`, `--max-pages` | Operations with a `page` parameter | Fetch and merge every page |
 
 ### Using with Exec
 

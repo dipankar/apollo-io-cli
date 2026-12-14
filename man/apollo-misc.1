@@ -2,19 +2,21 @@
 .el .ds Aq '
 .TH misc 1  "misc " 
 .SH NAME
-misc \- Miscellaneous endpoints (users, email accounts, etc.)
+misc \- Miscellaneous endpoints (users, email accounts, usage stats, etc.)
 .SH SYNOPSIS
-\fBmisc\fR [\fB\-h\fR|\fB\-\-help\fR] [\fIsubcommands\fR]
+\fBmisc\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Miscellaneous endpoints (users, email accounts, etc.)
+Miscellaneous endpoints (users, email accounts, usage stats, etc.)
+.PP
+Administrative endpoints for team management, API usage monitoring, custom fields, and more.
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)
 .SH SUBCOMMANDS
 .TP
 misc\-health(1)
-Test API key validity
+Test API key validity and connectivity
 .TP
 misc\-usage(1)
 View API usage stats and rate limits

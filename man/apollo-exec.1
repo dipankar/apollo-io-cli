@@ -4,26 +4,29 @@
 .SH NAME
 exec \- Execute any API operation (agent\-friendly interface)
 .SH SYNOPSIS
-\fBexec\fR [\fB\-d\fR|\fB\-\-data\fR] [\fB\-\-id\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIoperation\fR> 
+\fBexec\fR [\fB\-d\fR|\fB\-\-data\fR] [\fB\-\-id\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIOPERATION\fR> 
 .SH DESCRIPTION
-Execute any Apollo.io API operation by name.
+Execute any API operation (agent\-friendly interface)
 .PP
 Operations follow the pattern: {category}.{action}
 .PP
-EXAMPLES:
-    apollo exec enrichment.people \-\-data \*(Aq{"email": "test@example.com"}\*(Aq
-    apollo exec contacts.create \-\-data \*(Aq{"first_name": "John"}\*(Aq
-    echo \*(Aq{}\*(Aq | apollo exec deals.list
+Examples: apollo exec enrichment.people \-\-data \*(Aq{"email": "test@example.com"}\*(Aq apollo exec contacts.create \-\-data \*(Aq{"first_name": "John"}\*(Aq echo \*(Aq{}\*(Aq | apollo exec deals.list
 .SH OPTIONS
 .TP
-\fB\-d\fR, \fB\-\-data\fR
-JSON data
+\fB\-d\fR, \fB\-\-data\fR \fI<DATA>\fR
+JSON data for the request body
 .TP
-\fB\-\-id\fR
-Path parameter ID
+\fB\-\-id\fR \fI<ID>\fR
+Path parameter (for operations requiring an ID)
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help (see a summary with \*(Aq\-h\*(Aq)
 .TP
-<\fIoperation\fR>
-Operation to execute
+<\fIOPERATION\fR>
+Operation to execute (e.g., contacts.create, enrichment.people)
+.SH EXTRA
+USAGE TIPS:
+  \- Use \*(Aqapollo operations\*(Aq to list all available operations
+  \- Use \*(Aqapollo docs <operation>\*(Aq for full parameter documentation
+  \- Use \*(Aqapollo schema <operation>\*(Aq for JSON Schema
+  \- Data can be piped via stdin: echo \*(Aq{...}\*(Aq | apollo exec <operation>

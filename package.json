@@ -1,6 +1,6 @@
 {
   "name": "apollo-io-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Unofficial agent-friendly CLI for the Apollo.io API: 52 operations for enrichment, search, contacts, deals, sequences, and more",
   "license": "MIT",
   "repository": {

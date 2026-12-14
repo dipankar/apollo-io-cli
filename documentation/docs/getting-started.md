@@ -35,7 +35,7 @@ sudo cp ./target/release/apollo /usr/local/bin/
 
 ```bash
 apollo --version
-# Output: apollo 0.1.0
+# Output: apollo 0.1.1
 ```
 
 ## Configuration
@@ -46,6 +46,13 @@ Apollo CLI requires an API key to authenticate with Apollo.io. Set it as an envi
 
 ```bash
 export APOLLO_API_KEY="your_api_key_here"
+```
+
+Or store it in a config file written with `0600` permissions (the environment variable still wins when set):
+
+```bash
+echo "your_api_key_here" | apollo auth login
+apollo auth status --check   # shows the key source (redacted) and calls /auth/health
 ```
 
 !!! tip "Getting Your API Key"

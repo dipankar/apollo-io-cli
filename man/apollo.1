@@ -1,35 +1,37 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH apollo 1  "apollo 0.1.0" 
+.TH apollo 1  "apollo 0.1.1" 
 .SH NAME
-apollo \- Agent\-friendly CLI for Apollo.io APIs
+apollo \- Unofficial agent\-friendly CLI for the Apollo.io API: 52 operations for enrichment, search, contacts, deals, sequences, and more
 .SH SYNOPSIS
-\fBapollo\fR [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] [\fIsubcommands\fR]
+\fBapollo\fR [\fB\-\-dry\-run\fR] [\fB\-\-timeout\fR] [\fB\-\-max\-retries\fR] [\fB\-\-all\fR] [\fB\-\-max\-pages\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Apollo.io CLI \- Agent\-friendly interface for Apollo.io APIs
-.PP
-An unofficial command\-line interface for the Apollo.io sales intelligence
-platform. Supports 52 API operations for enrichment, search,
-contact management, deal tracking, and more.
-.PP
-AUTHENTICATION:
-    Set the APOLLO_API_KEY environment variable with your API key.
-    Get your key from: https://app.apollo.io/ > Settings > Integrations > API
-.PP
-QUICK START:
-    apollo operations              # List all available operations
-    apollo docs <operation>        # Show detailed parameter docs
-    apollo exec <operation> \-\-data \*(Aq{...}\*(Aq  # Execute any operation
-.PP
-RATE LIMITS:
-    Free plan: 50 requests/minute, 600/day
-    Paid plans: 200 requests/minute, 2000/day
-.PP
-For more information: https://docs.apollo.io/
+Unofficial agent\-friendly CLI for the Apollo.io API: 52 operations for enrichment, search, contacts, deals, sequences, and more
 .SH OPTIONS
 .TP
+\fB\-\-dry\-run\fR
+Print the HTTP request that would be sent (API key redacted) and exit without calling Apollo. No API key or credits needed
+.TP
+\fB\-\-timeout\fR \fI<SECS>\fR [default: 60]
+Request timeout in seconds
+.RS
+May also be specified with the \fBAPOLLO_TIMEOUT\fR environment variable. 
+.RE
+.TP
+\fB\-\-max\-retries\fR \fI<N>\fR [default: 3]
+Retries for rate limits (429) and transient failures; 0 disables
+.RS
+May also be specified with the \fBAPOLLO_MAX_RETRIES\fR environment variable. 
+.RE
+.TP
+\fB\-\-all\fR
+Fetch every page of a paginated search (follows `page` until the last page)
+.TP
+\fB\-\-max\-pages\fR \fI<N>\fR [default: 10]
+Upper bound on pages fetched by \-\-all
+.TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help (see a summary with \*(Aq\-h\*(Aq)
+Print help
 .TP
 \fB\-V\fR, \fB\-\-version\fR
 Print version
@@ -47,6 +49,12 @@ Show detailed documentation for an operation
 apollo\-schema(1)
 Output JSON Schema for an operation\*(Aqs input
 .TP
+apollo\-auth(1)
+Manage and check the stored API key
+.TP
+apollo\-completions(1)
+Print a shell completion script
+.TP
 apollo\-enrichment(1)
 Enrichment endpoints \- Enrich people and organization data
 .TP
@@ -54,29 +62,35 @@ apollo\-search(1)
 Search endpoints \- Search Apollo\*(Aqs database of 210M+ contacts
 .TP
 apollo\-contacts(1)
-Contact management endpoints
+Contact management endpoints \- Create, update, and search your contacts
 .TP
 apollo\-accounts(1)
-Account management endpoints
+Account management endpoints \- Manage companies in your database
 .TP
 apollo\-deals(1)
 Deal management endpoints (Apollo uses \*(Aqopportunities\*(Aq internally)
 .TP
 apollo\-sequences(1)
-Sequence management endpoints
+Sequence management endpoints \- Manage email automation
 .TP
 apollo\-tasks(1)
-Task management endpoints
+Task management endpoints \- Track sales activities
 .TP
 apollo\-calls(1)
-Call record endpoints
+Call record endpoints \- Log and track calls
 .TP
 apollo\-misc(1)
-Miscellaneous endpoints (users, email accounts, etc.)
+Miscellaneous endpoints (users, email accounts, usage stats, etc.)
 .TP
 apollo\-help(1)
 Print this message or the help of the given subcommand(s)
+.SH EXTRA
+EXAMPLES:
+  apollo exec search.people \-\-data \*(Aq{"q_keywords": "CEO"}\*(Aq
+  apollo enrichment people \-\-data \*(Aq{"email": "john@example.com"}\*(Aq
+  apollo contacts create \-\-data \*(Aq{"first_name": "John", "email": "j@co.com"}\*(Aq
+  echo \*(Aq{"q_keywords": "tech"}\*(Aq | apollo search organizations
+
+For detailed docs: apollo docs <operation>
 .SH VERSION
-v0.1.0
-.SH AUTHORS
-Apollo.io CLI Contributors
+v0.1.1

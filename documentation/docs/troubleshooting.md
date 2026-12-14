@@ -12,7 +12,8 @@ Common issues and solutions for Apollo CLI.
   "success": false,
   "error": {
     "code": "config_error",
-    "message": "Missing API key. Set the APOLLO_API_KEY environment variable."
+    "message": "Missing API key. Set the APOLLO_API_KEY environment variable or run 'apollo auth login'.",
+    "hint": "Set APOLLO_API_KEY or run 'apollo auth login'."
   }
 }
 ```
@@ -141,14 +142,18 @@ apollo operations
   "success": false,
   "error": {
     "code": "429",
-    "message": "Rate limit exceeded. Try again in 60 seconds."
+    "message": "Rate limit exceeded. Try again in 60 seconds.",
+    "hint": "Rate limited by Apollo; retry after 60 seconds. Check limits with 'apollo misc usage'.",
+    "retry_after": 60
   }
 }
 ```
 
 **Solution:**
 
-1. Wait for the rate limit to reset
+The CLI exits with code 5 after retrying (by default 3 times, honouring `Retry-After` up to 60 seconds).
+
+1. Wait for the rate limit to reset (`retry_after` seconds when present)
 2. Check your current limits: `apollo misc usage`
 3. Reduce request frequency
 4. Consider upgrading your Apollo.io plan for higher limits

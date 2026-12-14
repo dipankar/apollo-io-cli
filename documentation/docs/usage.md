@@ -157,10 +157,33 @@ apollo contacts get --id "$CONTACT_ID"
 | Code | Meaning |
 |------|---------|
 | 0 | Success |
-| 1 | Error (check JSON output for details) |
+| 1 | API or other error (4xx/5xx not listed below) |
+| 2 | Usage error: bad arguments, invalid JSON, unknown operation, missing `--id` |
+| 3 | Auth/config error: no API key, HTTP 401/403 |
+| 4 | Not found (HTTP 404) |
+| 5 | Rate limited (HTTP 429 after retries) |
+| 6 | Network error or timeout |
+
+The JSON error on stdout carries `code`, `message` and usually `hint`; 429 errors add `retry_after` (seconds) when Apollo sends `Retry-After`.
+
+## Global Flags
+
+| Flag | Default | Effect |
+|------|---------|--------|
+| `--dry-run` | off | Print the request that would be sent (API key redacted) and exit; needs no key and spends no credits |
+| `--timeout <SECS>` | 60 | Per-request timeout |
+| `--max-retries <N>` | 3 | Retries for 429 and transient failures; `0` disables |
+| `--all` | off | Follow `page` to the last page and merge result arrays (paginated searches only) |
+| `--max-pages <N>` | 10 | Upper bound for `--all` |
+
+HTTP 429 is retried for every operation, honouring `Retry-After` (waits over 60s fail immediately). 502/503/504 and timeouts are retried only for read-only, credit-free operations; writes and credit-consuming calls are not, so they are never applied or charged twice.
 
 ## Environment Variables
 
 | Variable | Description |
 |----------|-------------|
-| `APOLLO_API_KEY` | Your Apollo.io API key (required) |
+| `APOLLO_API_KEY` | Your Apollo.io API key (takes precedence over the config file) |
+| `APOLLO_CONFIG` | Config file path (default `~/.config/apollo-io-cli/config.json`) |
+| `APOLLO_TIMEOUT` | Default for `--timeout` |
+| `APOLLO_MAX_RETRIES` | Default for `--max-retries` |
+| `APOLLO_BASE_URL` | Override the API base URL (proxies, tests) |

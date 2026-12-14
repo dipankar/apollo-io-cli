@@ -4,16 +4,22 @@
 .SH NAME
 docs \- Show detailed documentation for an operation
 .SH SYNOPSIS
-\fBdocs\fR [\fB\-\-format\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIoperation\fR> 
+\fBdocs\fR [\fB\-\-format\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIOPERATION\fR> 
 .SH DESCRIPTION
 Show detailed documentation for an operation
+.PP
+Example: apollo docs contacts.create
 .SH OPTIONS
 .TP
-\fB\-\-format\fR [default: text]
-
+\fB\-\-format\fR \fI<FORMAT>\fR [default: text]
+Output format: text (default) or json
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)
 .TP
-<\fIoperation\fR>
-
+<\fIOPERATION\fR>
+Operation name (e.g., contacts.create, search.people)
+.SH EXTRA
+OUTPUT FORMATS:
+  \-\-format text: Human\-readable documentation (default)
+  \-\-format json: Machine\-readable JSON for agents

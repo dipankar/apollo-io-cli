@@ -2,15 +2,17 @@
 .el .ds Aq '
 .TH accounts 1  "accounts " 
 .SH NAME
-accounts \- Account management endpoints
+accounts \- Account management endpoints \- Manage companies in your database
 .SH SYNOPSIS
-\fBaccounts\fR [\fB\-h\fR|\fB\-\-help\fR] [\fIsubcommands\fR]
+\fBaccounts\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Account management endpoints
+Account management endpoints \- Manage companies in your database
+.PP
+Manage company accounts in your Apollo CRM. Supports individual and bulk operations for creating, updating, and organizing accounts.
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)
 .SH SUBCOMMANDS
 .TP
 accounts\-create(1)
@@ -32,7 +34,7 @@ accounts\-bulk\-update(1)
 Bulk update accounts
 .TP
 accounts\-bulk\-owner\-update(1)
-Update owner for multiple accounts
+Update account owner for multiple accounts
 .TP
 accounts\-stages(1)
 List all account stages

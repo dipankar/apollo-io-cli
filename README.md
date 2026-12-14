@@ -11,7 +11,8 @@ Unofficial. Not affiliated with or endorsed by Apollo.io.
 
 - **52 operations in 9 groups**: enrichment, search, contacts, accounts, deals, sequences, tasks, calls and misc (see the table below).
 - **Two interfaces**: human-style subcommands (`apollo contacts create`) and a single agent-style `apollo exec <group>.<action>`.
-- **JSON in, JSON out**: request bodies via `--data` or stdin; responses and errors are JSON.
+- **JSON in, JSON out**: request bodies via `--data` or stdin; responses and errors are JSON, with documented exit codes.
+- **Safe with credits and rate limits**: `--dry-run` shows the exact request without sending it; 429s are retried honouring `Retry-After`; credit-consuming and write calls are never retried after a server error.
 - **Self-describing**: `apollo operations`, `apollo docs <operation>` and `apollo schema <operation>` list operations, parameters and JSON Schemas.
 - **Man pages** for every command group in `man/`.
 
@@ -39,6 +40,11 @@ cargo build --release
 ```bash
 # API key from Apollo.io: Settings > Integrations > API
 export APOLLO_API_KEY="your_api_key_here"
+# or store it in a 0600 config file: echo "$KEY" | apollo auth login
+apollo auth status --check
+
+# Preview a credit-consuming call without sending it (no key needed)
+apollo search people --data '{"person_titles": ["CTO"]}' --dry-run
 
 # Search for people
 apollo search people --data '{"q_keywords": "software engineer", "person_titles": ["CTO", "VP Engineering"]}'
@@ -143,6 +149,20 @@ echo '{"email": "test@example.com"}' | apollo enrichment people
 
 *Note: Deals use `/opportunities` internally; Calls use `/phone_calls` internally in the Apollo API.
 
+### Global flags
+
+| Flag | Env var | Default | Effect |
+|------|---------|---------|--------|
+| `--dry-run` | | off | Print the request (method, URL, body; API key redacted) plus `credit_consuming` / `mutating`, and exit without calling Apollo |
+| `--timeout <SECS>` | `APOLLO_TIMEOUT` | 60 | Per-request timeout (connect timeout is 10s) |
+| `--max-retries <N>` | `APOLLO_MAX_RETRIES` | 3 | Retries with exponential backoff and jitter; `0` disables |
+| `--all` | | off | Follow `page` until the last page and merge result arrays (paginated searches only) |
+| `--max-pages <N>` | | 10 | Upper bound for `--all`; `data.cli_pagination.truncated` says if pages remain |
+
+Retry policy: HTTP 429 is retried for every operation, waiting for `Retry-After` when present (a wait over 60s fails immediately with `retry_after` in the error). 502/503/504 and timeouts are retried only for read-only, credit-free operations. Writes and credit-consuming calls (enrichment, `search.people`, `search.organizations`, `search.news`) are retried only when the request certainly was not processed (429 or connection refused). `apollo operations` marks each operation's `credit_consuming` and `mutating` flags.
+
+`APOLLO_BASE_URL` overrides the API host (for proxies and tests).
+
 ### Output format
 
 All responses are JSON:
@@ -154,16 +174,37 @@ All responses are JSON:
 }
 ```
 
-Errors also return JSON:
+Errors are also JSON on stdout, with a non-zero exit code. `code` is the HTTP status for API errors (e.g. `"429"`) or one of `invalid_input`, `config_error`, `request_error`, `timeout`, `json_error`:
 
 ```json
 {
   "success": false,
   "error": {
     "code": "invalid_input",
-    "message": "Operation 'contacts.get' requires --id parameter"
+    "message": "Operation 'contacts.get' requires --id parameter",
+    "hint": "Run 'apollo docs <operation>' for parameters, or 'apollo operations' for the list."
   }
 }
+```
+
+| Exit code | Meaning |
+|-----------|---------|
+| 0 | Success |
+| 1 | API or other error (4xx/5xx not listed below) |
+| 2 | Usage error: bad arguments, invalid JSON, unknown operation, missing `--id` |
+| 3 | Auth/config error: no API key, HTTP 401/403 |
+| 4 | Not found (HTTP 404) |
+| 5 | Rate limited (HTTP 429 after retries) |
+| 6 | Network error or timeout |
+
+### Authentication
+
+The key is read from `APOLLO_API_KEY`, then from `~/.config/apollo-io-cli/config.json` (`$XDG_CONFIG_HOME` respected; override with `APOLLO_CONFIG`). `apollo auth login` writes that file with `0600` permissions, `apollo auth status` shows which source is used with the key redacted, and `apollo auth logout` deletes the file.
+
+### Shell completions
+
+```bash
+apollo completions bash > ~/.local/share/bash-completion/completions/apollo   # also zsh, fish, powershell, elvish
 ```
 
 ### Man pages

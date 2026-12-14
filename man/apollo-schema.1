@@ -4,13 +4,20 @@
 .SH NAME
 schema \- Output JSON Schema for an operation\*(Aqs input
 .SH SYNOPSIS
-\fBschema\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIoperation\fR> 
+\fBschema\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIOPERATION\fR> 
 .SH DESCRIPTION
 Output JSON Schema for an operation\*(Aqs input
+.PP
+Example: apollo schema contacts.create
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)
 .TP
-<\fIoperation\fR>
-
+<\fIOPERATION\fR>
+Operation name (e.g., contacts.create, search.people)
+.SH EXTRA
+The JSON Schema can be used for:
+  \- Input validation before API calls
+  \- IDE autocomplete integration
+  \- Documentation generation

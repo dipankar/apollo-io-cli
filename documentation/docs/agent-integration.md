@@ -105,14 +105,17 @@ else:
 
 ### Common Error Codes
 
-| Code | Description |
-|------|-------------|
-| `config_error` | Missing or invalid API key |
-| `invalid_input` | Invalid JSON or missing required parameters |
-| `401` | Invalid API credentials |
-| `403` | Insufficient permissions |
-| `404` | Resource not found |
-| `429` | Rate limit exceeded |
+| Code | Exit | Description |
+|------|------|-------------|
+| `invalid_input` | 2 | Invalid JSON, unknown operation or missing `--id` |
+| `config_error` | 3 | Missing API key or unreadable config |
+| `401` / `403` | 3 | Invalid credentials / insufficient permissions (master key) |
+| `404` | 4 | Resource not found |
+| `429` | 5 | Rate limit exceeded after retries; see `retry_after` |
+| `request_error` / `timeout` | 6 | Network failure or timeout |
+| other HTTP status | 1 | Other API errors |
+
+Branch on the exit code, then read `error.hint` for a suggested fix.
 
 ## Operation Categories
 
@@ -179,7 +182,15 @@ Check `misc.usage` to monitor rate limits:
 apollo exec misc.usage
 ```
 
-If you receive a `429` error, wait before retrying.
+The CLI already retries 429 responses (honouring `Retry-After`, up to `--max-retries`, default 3). If it still exits with code 5, wait `error.retry_after` seconds before trying again.
+
+### Preview Credit-Consuming and Write Calls
+
+Add `--dry-run` to print the exact request (API key redacted) without sending it. The output includes `credit_consuming` and `mutating`, which `apollo operations` also reports for every operation:
+
+```bash
+apollo exec enrichment.people --data '{"email": "john@example.com"}' --dry-run
+```
 
 ### 3. Use Specific Searches
 

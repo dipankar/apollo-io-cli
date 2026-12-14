@@ -10,10 +10,15 @@ List all available operations
 .SH OPTIONS
 .TP
 \fB\-v\fR, \fB\-\-verbose\fR
-
+Include parameter information for each operation
 .TP
-\fB\-c\fR, \fB\-\-category\fR
-
+\fB\-c\fR, \fB\-\-category\fR \fI<CATEGORY>\fR
+Filter operations by category
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help
+.SH EXTRA
+OUTPUT MODES:
+  Default: JSON list of operations
+  \-\-verbose: Include parameter information
+  \-\-category: Filter by category (enrichment, search, contacts, accounts, deals, sequences, tasks, calls, misc)

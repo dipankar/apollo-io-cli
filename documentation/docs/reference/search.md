@@ -4,7 +4,7 @@ Search for people, organizations, job postings, and news.
 
 ## search.people
 
-Search for people in Apollo's database.
+Search for people in Apollo's database. This endpoint consumes credits; preview the request with `--dry-run`, or use [`search.people-api`](#searchpeople-api) for credit-free prospecting.
 
 ### Command
 
@@ -64,6 +64,49 @@ apollo search people --data '{
     }
   }
 }
+```
+
+---
+
+## search.people-api
+
+Search for people through Apollo's API-optimized people search. Does not consume credits, but requires a master API key and does not return emails or phone numbers (use `enrichment.people` afterwards). Apollo caps results at 50,000 records (100 per page, 500 pages).
+
+### Command
+
+=== "Subcommand"
+    ```bash
+    apollo search people-api --data '<json>'
+    ```
+
+=== "Exec"
+    ```bash
+    apollo exec search.people-api --data '<json>'
+    ```
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `q_keywords` | string | No | Search keywords |
+| `person_titles` | array | No | Job titles to filter |
+| `person_locations` | array | No | Locations |
+| `person_seniorities` | array | No | Seniority levels |
+| `organization_domains` | array | No | Company domains |
+| `page` | integer | No | Page number (default: 1) |
+| `per_page` | integer | No | Results per page (max: 100) |
+
+### Example
+
+```bash
+apollo search people-api --data '{
+  "q_keywords": "software engineer",
+  "person_titles": ["CTO"],
+  "per_page": 100
+}'
+
+# Fetch up to 5 pages and merge the results
+apollo search people-api --data '{"person_titles": ["CTO"], "per_page": 100}' --all --max-pages 5
 ```
 
 ---
