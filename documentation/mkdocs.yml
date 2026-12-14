@@ -1,5 +1,5 @@
 site_name: Apollo CLI
-site_description: Agent-first Apollo.io CLI with 100% API coverage
+site_description: Unofficial agent-first CLI for the Apollo.io API
 site_url: https://dipankar.github.io/apollo-io-cli/
 repo_url: https://github.com/dipankar/apollo-io-cli
 repo_name: dipankar/apollo-io-cli

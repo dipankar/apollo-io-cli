@@ -10,6 +10,12 @@ This guide will help you install and configure Apollo CLI.
 
 ## Installation
 
+### From crates.io
+
+```bash
+cargo install apollo-io-cli
+```
+
 ### Build from Source
 
 ```bash

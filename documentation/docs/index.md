@@ -1,10 +1,12 @@
 # Apollo CLI
 
-**Agent-first Apollo.io CLI** — A powerful command-line interface for the Apollo.io API, designed for both humans and AI agents.
+**Agent-first Apollo.io CLI**: a command-line interface for the Apollo.io API, designed for both humans and AI agents.
+
+Unofficial. Not affiliated with or endorsed by Apollo.io.
 
 ## Why Apollo CLI?
 
-- **100% API Coverage** — All 49 Apollo.io API operations supported
+- **52 operations in 9 groups**: enrichment, search, contacts, accounts, deals, sequences, tasks, calls, misc
 - **Dual Interface** — Human-friendly subcommands AND agent-friendly `exec` command
 - **JSON In, JSON Out** — All responses are valid JSON, including errors
 - **Stdin Piping** — Pipe JSON data from files or other commands
@@ -32,15 +34,15 @@ Ready to get started? Check out the [Getting Started](getting-started.md) guide.
 | Category | Operations |
 |----------|------------|
 | Enrichment | 4 |
-| Search | 5 |
+| Search | 6 |
 | Contacts | 9 |
 | Accounts | 8 |
 | Deals | 5 |
-| Sequences | 5 |
+| Sequences | 6 |
 | Tasks | 3 |
 | Calls | 3 |
-| Miscellaneous | 7 |
-| **Total** | **49** |
+| Miscellaneous | 8 |
+| **Total** | **52** |
 
 ## For AI Agents
 

@@ -1,68 +1,63 @@
-# Apollo CLI
+# apollo-io-cli
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/dipankar/apollo-io-cli)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org/)
-[![Apollo.io API](https://img.shields.io/badge/Apollo.io%20API-Full%20Coverage-blue)](https://docs.apollo.io/)
+A command-line interface to the Apollo.io REST API that returns JSON for every command, so AI agents and scripts can drive prospecting and CRM workflows.
 
-> **Agent-first Apollo.io CLI** — A powerful command-line interface for the Apollo.io API, designed for both humans and AI agents.
+Unofficial. Not affiliated with or endorsed by Apollo.io.
 
-## Features
+[![crates.io](https://img.shields.io/crates/v/apollo-io-cli.svg)](https://crates.io/crates/apollo-io-cli)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-- **Full API Coverage** — 50+ Apollo.io API operations supported
-- **Dual Interface** — Human-friendly subcommands AND agent-friendly `exec` command
-- **JSON In, JSON Out** — All responses are valid JSON, including errors
-- **Stdin Piping** — Pipe JSON data from files or other commands
-- **Comprehensive Help** — Built-in examples for every command
-- **Man Pages** — Unix man page documentation
+## Why
 
-## Quick Start
+- **52 operations in 9 groups**: enrichment, search, contacts, accounts, deals, sequences, tasks, calls and misc (see the table below).
+- **Two interfaces**: human-style subcommands (`apollo contacts create`) and a single agent-style `apollo exec <group>.<action>`.
+- **JSON in, JSON out**: request bodies via `--data` or stdin; responses and errors are JSON.
+- **Self-describing**: `apollo operations`, `apollo docs <operation>` and `apollo schema <operation>` list operations, parameters and JSON Schemas.
+- **Man pages** for every command group in `man/`.
 
-### Installation
+## Install
 
 ```bash
-# Install via npm (recommended)
-npm install -g apollo-io-cli
+# From crates.io (installs the `apollo` binary)
+cargo install apollo-io-cli
 
-# Or install via cargo
-cargo install --git https://github.com/Skelf-Research/apollo-io-cli
+# Latest from GitHub
+cargo install --git https://github.com/dipankar/apollo-io-cli
+```
 
-# Or build from source
+Build from source:
+
+```bash
+git clone https://github.com/dipankar/apollo-io-cli
+cd apollo-io-cli
 cargo build --release
-# Binary is at ./target/release/apollo
+# binary: target/release/apollo
 ```
 
-### Configuration
-
-Set your Apollo.io API key:
+## Quick start
 
 ```bash
+# API key from Apollo.io: Settings > Integrations > API
 export APOLLO_API_KEY="your_api_key_here"
-```
 
-Get your API key from [Apollo.io Settings > Integrations > API](https://app.apollo.io/).
-
-### Basic Usage
-
-```bash
 # Search for people
 apollo search people --data '{"q_keywords": "software engineer", "person_titles": ["CTO", "VP Engineering"]}'
 
 # Enrich a person by email
 apollo enrichment people --data '{"email": "john@example.com"}'
 
-# Create a contact
-apollo contacts create --data '{"first_name": "John", "last_name": "Doe", "email": "john@example.com"}'
+# Same call through the agent-style interface
+apollo exec enrichment.people --data '{"email": "john@example.com"}'
 
-# List all deals
-apollo deals list
+# List every operation
+apollo operations
 ```
 
-## Usage Modes
+## Usage
 
-### Subcommand Style (Human-Friendly)
+### Subcommands (human-friendly)
 
-Hierarchical commands with tab completion:
+Hierarchical commands grouped by API area:
 
 ```bash
 apollo contacts create --data '{"first_name": "John"}'
@@ -70,9 +65,9 @@ apollo accounts search --data '{"q_keywords": "tech"}'
 apollo enrichment organization --domain "example.com"
 ```
 
-### Exec Style (Agent-Friendly)
+### `exec` (agent-friendly)
 
-Single command with operation string — ideal for AI agents:
+One command that takes an operation string, which is easier for agents to generate:
 
 ```bash
 apollo exec contacts.create --data '{"first_name": "John"}'
@@ -80,7 +75,7 @@ apollo exec accounts.search --data '{"q_keywords": "tech"}'
 apollo exec enrichment.organization --data '{"domain": "example.com"}'
 ```
 
-### Stdin Piping
+### Stdin piping
 
 Pipe JSON data from files or other commands:
 
@@ -89,13 +84,7 @@ cat contacts.json | apollo exec contacts.bulk-create
 echo '{"email": "test@example.com"}' | apollo enrichment people
 ```
 
-### List All Operations
-
-```bash
-apollo operations
-```
-
-## All Operations
+### All operations
 
 | Category | Operation | Description |
 |----------|-----------|-------------|
@@ -154,7 +143,7 @@ apollo operations
 
 *Note: Deals use `/opportunities` internally; Calls use `/phone_calls` internally in the Apollo API.
 
-## Output Format
+### Output format
 
 All responses are JSON:
 
@@ -177,34 +166,18 @@ Errors also return JSON:
 }
 ```
 
-## Man Pages
-
-Generate and install man pages:
+### Man pages
 
 ```bash
-# Generate man pages
-cargo run --example gen_manpages
-
-# Install man pages (Linux/macOS)
-./install-man.sh
-
-# View man page
+./install-man.sh        # install the pre-generated pages from man/
 man apollo
+cargo run --example gen_manpages   # regenerate after changing commands
 ```
 
 ## Documentation
 
-Full documentation available at [documentation/](documentation/).
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+Full documentation (getting started, usage, agent integration, per-group reference) is in [`documentation/docs/`](documentation/docs/). Preview it locally with `mkdocs serve` from the `documentation/` directory. Apollo.io's own API reference is at [docs.apollo.io](https://docs.apollo.io/).
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
-
-## Links
-
-- [Apollo.io API Documentation](https://docs.apollo.io/)
-- [Report Issues](https://github.com/dipankar/apollo-io-cli/issues)
+MIT. See [LICENSE](LICENSE).

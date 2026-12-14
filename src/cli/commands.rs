@@ -2,8 +2,8 @@ use clap::{Parser, Subcommand};
 
 /// Apollo.io CLI - Agent-friendly interface for Apollo.io APIs
 ///
-/// A powerful command-line interface for the Apollo.io sales intelligence
-/// platform. Supports 50+ API operations for enrichment, search,
+/// An unofficial command-line interface for the Apollo.io sales intelligence
+/// platform. Supports 52 API operations for enrichment, search,
 /// contact management, deal tracking, and more.
 ///
 /// AUTHENTICATION:

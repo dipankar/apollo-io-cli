@@ -11,7 +11,7 @@ const zlib = require("zlib");
 
 const PACKAGE = require("../package.json");
 const VERSION = PACKAGE.version;
-const REPO = "Skelf-Research/apollo-io-cli";
+const REPO = "dipankar/apollo-io-cli";
 const BIN_DIR = path.join(__dirname, "..", "bin");
 const BINARY_NAME = os.platform() === "win32" ? "apollo.exe" : "apollo";
 const BINARY_PATH = path.join(BIN_DIR, BINARY_NAME);

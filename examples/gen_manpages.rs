@@ -49,8 +49,8 @@ fn build_cli_command() -> clap::Command {
         .about("Agent-friendly CLI for Apollo.io APIs")
         .long_about(
             "Apollo.io CLI - Agent-friendly interface for Apollo.io APIs\n\n\
-             A powerful command-line interface for the Apollo.io sales intelligence\n\
-             platform. Supports 50+ API operations for enrichment, search,\n\
+             An unofficial command-line interface for the Apollo.io sales intelligence\n\
+             platform. Supports 52 API operations for enrichment, search,\n\
              contact management, deal tracking, and more.\n\n\
              AUTHENTICATION:\n    \
              Set the APOLLO_API_KEY environment variable with your API key.\n    \
