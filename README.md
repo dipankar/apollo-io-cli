@@ -219,6 +219,12 @@ cargo run --example gen_manpages   # regenerate after changing commands
 
 Full documentation (getting started, usage, agent integration, per-group reference) is in [`documentation/docs/`](documentation/docs/). Preview it locally with `mkdocs serve` from the `documentation/` directory. Apollo.io's own API reference is at [docs.apollo.io](https://docs.apollo.io/).
 
+## Releasing
+
+1. Move the `[Unreleased]` entries in `CHANGELOG.md` into a new `## [X.Y.Z] - YYYY-MM-DD` section.
+2. Tag the release and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The release workflow builds the binaries and uses that CHANGELOG section as the GitHub Release notes. If the section is missing, the release job fails and the npm publish does not run.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
