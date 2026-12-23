@@ -2,7 +2,7 @@
 name = "apollo-io-cli"
 version = "0.1.1"
 edition = "2021"
-authors = ["Dipankar Sarkar <me@dipankar.name>"]
+authors = ["Dipankar Sarkar <25072+dipankar@users.noreply.github.com>"]
 description = "Unofficial agent-friendly CLI for the Apollo.io API: 52 operations for enrichment, search, contacts, deals, sequences, and more"
 license = "MIT"
 repository = "https://github.com/dipankar/apollo-io-cli"

@@ -19,7 +19,7 @@
     "crm",
     "api"
   ],
-  "author": "Dipankar Sarkar <me@dipankar.name>",
+  "author": "Dipankar Sarkar <25072+dipankar@users.noreply.github.com>",
   "bin": {
     "apollo": "bin/apollo.js"
   },
